@@ -10,7 +10,7 @@ import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-lea
 import L from 'leaflet';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FaStar, FaClock, FaSearch, FaTimes, FaChevronRight, FaMapMarkerAlt,
+  FaStar, FaClock, FaSearch, FaTimes, FaChevronRight, FaMapMarkerAlt, FaPassport,
 } from 'react-icons/fa';
 import axios from 'axios';
 import 'leaflet/dist/leaflet.css';
@@ -507,6 +507,37 @@ export default function TouristPlaces() {
               </motion.div>
             )}
           </AnimatePresence>
+        </motion.div>
+
+        {/* Island Regulations & Compliance Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+          className="max-w-2xl mx-auto mb-6"
+        >
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-teal-500/10 to-cyan-500/10 border border-amber-500/30 shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="p-2.5 rounded-xl bg-amber-500/20 text-amber-500 text-lg flex-shrink-0">
+                <FaPassport />
+              </span>
+              <div className="text-left text-xs">
+                <strong className="block font-bold text-gray-900 dark:text-white">
+                  Permits & Environmental Green Protocol
+                </strong>
+                <span className="text-gray-500 dark:text-gray-400">
+                  RAP exemptions, zero-plastic rules, and Baratang convoy timings.
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => window.dispatchEvent(new CustomEvent('open-travel-advisory'))}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-500/20 transition-all whitespace-nowrap flex-shrink-0"
+              id="tourist-places-advisory-btn"
+            >
+              Check Rules
+            </button>
+          </div>
         </motion.div>
 
         {/* Map area */}

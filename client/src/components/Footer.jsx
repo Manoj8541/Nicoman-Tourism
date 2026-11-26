@@ -135,6 +135,16 @@ const Footer = () => {
                   </Link>
                 </li>
               ))}
+              <li>
+                <button
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-travel-advisory'))}
+                  className="text-gray-400 hover:text-amber-400 transition-colors flex items-center gap-2 group text-left text-sm"
+                  id="footer-advisory-btn"
+                >
+                  <span className="w-2 h-2 bg-amber-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Island Travel Advisory & Rules</span>
+                </button>
+              </li>
             </ul>
           </motion.div>
 

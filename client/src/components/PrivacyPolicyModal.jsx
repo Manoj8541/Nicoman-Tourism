@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaShieldAlt, FaTimes, FaCheckCircle, FaChevronDown } from 'react-icons/fa';
 
-// ─── Privacy Policy text sections ─────────────────────────────────────────────
+// ─── Privacy Policy text sections (Engaging & attractive for visitors) ─────
 const SECTIONS = [
   {
     title: '1. 🏝️ About This Website & Imagery Disclaimer',
@@ -11,7 +11,7 @@ const SECTIONS = [
   },
   {
     title: '2. 🔐 Account Creation & Safe Sign-In Options',
-    body: `You can browse the platform freely. If you choose to create an account, we recommend:\n• ⚡ Signing in safely via Google OAuth (one-click, secure authentication)\n• 🛡️ Or using either disposable / temporary email address or provided demo admin account below if you prefer maximum anonymity\n\nWhen signing up with email/password, we only store your provided name and email address. We never sell, monetize, or share your data with any third-party marketing services or travel operators.\n\n⚠️ Disclaimer: This is a public demonstration sandbox. If you sign up using your personal email or phone number and leave it active without deleting it, the developers are NOT responsible if other visitors or third parties access or misuse your information. We strongly advise to delete your account immediately after testing via top right profile button of\n • My Profile > Danger zone and\n • Admin Dashboard > Deleted Accounts > Purge all Traces (in demo admin account)\nif you used personal information for account creation.`,
+    body: `You can browse the platform freely. If you choose to create an account, we recommend:\n• ⚡ Signing in safely via Google OAuth (one-click, secure authentication)\n• 🛡️ Or using either disposable / temporary email address or provided demo admin account below if you prefer maximum anonymity\n\nWhen signing up with email/password, we only store your provided name and email address. We never sell, monetize, or share your data with any third-party marketing services or travel operators.\n\n⚠️ Disclaimer: This is a public demonstration sandbox. If you sign up using your personal email or phone number and leave it active without deleting it, the developers are NOT responsible if other visitors or third parties access or misuse your information. We strongly advise to delete your account immediately after testing via top right profile button of:\n • My Profile > Danger Zone and\n • Admin Dashboard > Deleted Accounts > Purge all Traces (in demo admin account)\nif you used personal information for account creation.`,
   },
   {
     title: '3. 🗄️ Data Storage & Zero Analytics',
@@ -31,7 +31,7 @@ const SECTIONS = [
   },
 ];
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// ─── Component ─────────────────────────────────────────────────────────────
 
 export default function PrivacyPolicyModal({ isOpen, onClose, onAccept, viewOnly = false }) {
   const scrollRef = useRef(null);
@@ -49,7 +49,7 @@ export default function PrivacyPolicyModal({ isOpen, onClose, onAccept, viewOnly
     }
   }, [isOpen]);
 
-  // Body scroll lock effect
+  // Body scroll lock effect + Escape key support
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -78,34 +78,48 @@ export default function PrivacyPolicyModal({ isOpen, onClose, onAccept, viewOnly
     onClose();
   };
 
+  if (typeof document === 'undefined') return null;
+
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity cursor-pointer"
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden overscroll-none"
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+        >
+          {/* Backdrop with fade animation */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
             onClick={onClose}
             aria-hidden="true"
           />
 
-          {/* Modal card */}
-          <div
+          {/* Modal card with smooth scale/fade animation */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 15 }}
+            transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-2xl bg-white dark:bg-gray-900 shadow-2xl border border-gray-200 dark:border-gray-800 rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-left max-h-[88vh]"
+            className="relative z-10 w-full max-w-2xl bg-white dark:bg-gray-900 shadow-2xl border border-teal-500/20 dark:border-gray-800 rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-left max-h-[88vh]"
           >
             {/* Gradient top bar */}
             <div className="h-1.5 bg-gradient-to-r from-teal-500 via-cyan-400 to-blue-500 flex-shrink-0" />
 
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0 bg-white dark:bg-gray-900">
+            {/* Header - High contrast, cleanly positioned */}
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0 bg-white dark:bg-gray-900">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-500/30 flex-shrink-0">
-                  <FaShieldAlt className="text-white text-sm sm:text-base" />
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-500/30 flex-shrink-0">
+                  <FaShieldAlt className="text-white text-base" />
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white leading-tight">Privacy Policy</h2>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Nicoman Tourism</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">Nicoman Tourism Guidelines</p>
                 </div>
               </div>
               <button
@@ -120,7 +134,7 @@ export default function PrivacyPolicyModal({ isOpen, onClose, onAccept, viewOnly
 
             {/* Mandatory-read progress banner */}
             {!viewOnly && (
-              <div className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 border-b flex-shrink-0 transition-colors duration-300 ${hasReadAll
+              <div className={`flex items-center gap-2 px-5 sm:px-6 py-2.5 border-b flex-shrink-0 transition-colors duration-300 ${hasReadAll
                 ? 'bg-teal-50 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800'
                 : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
                 }`}>
@@ -138,38 +152,42 @@ export default function PrivacyPolicyModal({ isOpen, onClose, onAccept, viewOnly
               </div>
             )}
 
-            {/* Scrollable content with min-h-0 */}
+            {/* Scrollable content with slim subtle scrollbar */}
             <div
               ref={scrollRef}
               onScroll={handleScroll}
-              className="overflow-y-auto flex-1 min-h-0 overscroll-contain px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5"
+              className="overflow-y-auto flex-1 min-h-0 overscroll-contain px-5 sm:px-6 py-5 space-y-5 [scrollbar-width:thin] [scrollbar-color:#14b8a6_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-teal-500/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent"
             >
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed font-medium">
                 By creating an account on this demonstration website, you agree to the following terms regarding how we handle your personal information. Please read this policy carefully before proceeding.
               </p>
 
               {SECTIONS.map((s, i) => (
-                <div key={i}>
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white mb-1.5">{s.title}</h3>
-                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed whitespace-pre-line">{s.body}</p>
+                <div key={i} className="p-3.5 sm:p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800/80 space-y-2">
+                  <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug">
+                    {s.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+                    {s.body}
+                  </p>
                 </div>
               ))}
 
-              <div className="pt-4 border-t border-gray-100 dark:border-gray-800 text-center">
+              <div className="pt-3 border-t border-gray-100 dark:border-gray-800 text-center">
                 <p className="text-xs text-gray-400 dark:text-gray-500 italic">End of Privacy Policy</p>
               </div>
             </div>
 
             {/* Footer action buttons */}
             <div
-              className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-gray-100 dark:border-gray-800 flex-shrink-0 bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur-sm"
+              className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 px-5 sm:px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex-shrink-0 bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur-sm"
               style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
             >
               {/* Decline / Close */}
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-bold hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-bold hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer"
               >
                 {viewOnly ? 'Close' : 'Decline'}
               </button>
@@ -190,7 +208,7 @@ export default function PrivacyPolicyModal({ isOpen, onClose, onAccept, viewOnly
                 </button>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
     </AnimatePresence>,

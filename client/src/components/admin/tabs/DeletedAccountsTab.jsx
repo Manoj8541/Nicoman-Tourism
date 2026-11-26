@@ -79,8 +79,8 @@ export default function DeletedAccountsTab() {
 
     try {
       const headers = await getAdminHeaders();
-      await axios.delete(`/api/admin/deleted-profiles/purge?id=${account.id}`, { headers });
-      toast.success(`Permanently purged ${account.email} & all database traces.`);
+      const res = await axios.delete(`/api/admin/deleted-profiles/purge?id=${account.id}`, { headers });
+      toast.success(res.data?.message || `Permanently purged ${account.email} & all database traces.`);
       load(false);
     } catch (err) {
       toast.error('Failed to purge account: ' + (err.response?.data?.error || err.message));
@@ -187,11 +187,10 @@ export default function DeletedAccountsTab() {
                     <div className="flex items-center gap-3 mt-2 text-[11px] text-gray-400 flex-wrap">
                       <span>Deleted: {deletedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                       {daysLeft !== null && (
-                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                          daysLeft <= 5
+                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${daysLeft <= 5
                             ? 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400'
                             : 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400'
-                        }`}>
+                          }`}>
                           {daysLeft > 0 ? `${daysLeft} days until auto-purge` : 'Purge due today'}
                         </span>
                       )}
@@ -247,7 +246,7 @@ export default function DeletedAccountsTab() {
       {/* Styled Purge All Traces Dialog */}
       {confirmPurge && (
         <ConfirmDialog
-          message={`PERMANENTLY PURGE all data for ${confirmPurge.email}? This will immediately delete this user and all their records from deleted_profiles, customer_queries, feedback, bookings, and auth. This cannot be undone.`}
+          message={`PERMANENTLY PURGE all data for ${confirmPurge.email}? This will immediately delete this user and all their records and a confirmation email will be sent to the user. This cannot be undone.`}
           confirmText="Permanently Purge Everything"
           confirmColor="bg-red-600 hover:bg-red-700"
           onConfirm={() => handlePurge(confirmPurge)}

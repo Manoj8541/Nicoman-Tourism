@@ -53,6 +53,36 @@ body {
   background: linear-gradient(180deg, #0d9488, #0f766e);
 }
 
+/* Styled Select & Option Elements Across App & Admin Dashboard */
+select {
+  cursor: pointer;
+  color-scheme: light dark;
+}
+
+select option {
+  background-color: #ffffff;
+  color: #111827;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dark select option,
+html.dark select option {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+select option:checked {
+  background-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+
+select:focus {
+  outline: none;
+}
+
 /* Custom Selection */
 ::selection {
   background: #14b8a6;
@@ -461,3 +491,4 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
     right: calc(16px + env(safe-area-inset-right)) !important;
   }
 }
+

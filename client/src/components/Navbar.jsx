@@ -1,20 +1,29 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaBars, FaTimes, FaSun, FaMoon, FaDesktop, FaUser, FaSignOutAlt, FaCog, FaTicketAlt } from 'react-icons/fa';
+import { FaBars, FaTimes, FaSun, FaMoon, FaDesktop, FaUser, FaSignOutAlt, FaCog, FaTicketAlt, FaPassport } from 'react-icons/fa';
 import { GiIsland } from 'react-icons/gi';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import TravelAdvisoryModal from './TravelAdvisoryModal';
 import toast from 'react-hot-toast';
 
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [showAdvisory, setShowAdvisory] = useState(false);
   const { theme, setTheme } = useTheme();
   const { user, profile, isAdmin, signOut, loading } = useAuth();
   const location = useLocation();
   const userMenuRef = useRef(null);
+
+  // Listen for open-travel-advisory custom event from anywhere in the app
+  useEffect(() => {
+    const handleOpenAdvisory = () => setShowAdvisory(true);
+    window.addEventListener('open-travel-advisory', handleOpenAdvisory);
+    return () => window.removeEventListener('open-travel-advisory', handleOpenAdvisory);
+  }, []);
 
   const navLinks = [
     { to: '/', label: 'Home' },
@@ -328,6 +337,12 @@ const NavBar = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Island Travel Advisory & Compliance Modal */}
+      <TravelAdvisoryModal
+        isOpen={showAdvisory}
+        onClose={() => setShowAdvisory(false)}
+      />
     </nav>
   );
 };

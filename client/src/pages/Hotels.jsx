@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { FaStar, FaMapMarkerAlt, FaRupeeSign } from 'react-icons/fa';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FaStar, FaMapMarkerAlt, FaRupeeSign, FaCheck } from 'react-icons/fa';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -14,9 +14,22 @@ const Hotels = () => {
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
+  const catDropdownRef = useRef(null);
 
   const categories = ['All', 'Budget', 'Premium', 'Luxury', 'Ultra Luxury'];
   const { user, profile } = useAuth();
+
+  // Close category dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (catDropdownRef.current && !catDropdownRef.current.contains(e.target)) {
+        setCatDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     fetchHotels();
@@ -117,10 +130,10 @@ const Hotels = () => {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mb-12"
+          className="mb-12 relative z-30"
         >
           {/* Glassmorphism card wrapping the search bar */}
-          <div className="relative max-w-3xl mx-auto bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/60 dark:border-gray-700/60 p-2 flex flex-col sm:flex-row gap-2">
+          <div className="relative z-30 max-w-3xl mx-auto bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/60 dark:border-gray-700/60 p-2 flex flex-col sm:flex-row gap-2">
 
             {/* Teal gradient left accent bar */}
             <div className="absolute left-0 top-4 bottom-4 w-1 rounded-full bg-gradient-to-b from-teal-400 to-cyan-500 hidden sm:block" />
@@ -155,27 +168,64 @@ const Hotels = () => {
             {/* Divider */}
             <div className="hidden sm:block w-px bg-gray-200 dark:bg-gray-600 my-2" />
 
-            {/* Category dropdown */}
-            <div className="relative sm:w-52">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-400">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18M7 8h10M11 12h4" />
-                </svg>
-              </div>
-              <select
-                value={filter}
-                onChange={e => setFilter(e.target.value)}
-                className="appearance-none w-full pl-9 pr-8 py-3.5 bg-transparent text-gray-900 dark:text-white text-sm font-semibold focus:outline-none cursor-pointer"
+            {/* Category Custom Dropdown with Full CSS */}
+            <div className="relative z-40 sm:w-56" ref={catDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setCatDropdownOpen(!catDropdownOpen)}
+                className="w-full flex items-center justify-between pl-3 pr-3 py-3.5 bg-transparent text-gray-900 dark:text-white text-sm font-semibold focus:outline-none cursor-pointer"
+                id="hotel-category-dropdown-btn"
+                aria-haspopup="listbox"
+                aria-expanded={catDropdownOpen}
               >
-                {categories.map(cat => (
-                  <option key={cat} value={cat} className="bg-white dark:bg-gray-800">
-                    {cat === 'All' ? 'All Categories' : cat}
-                  </option>
-                ))}
-              </select>
-              <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+                <div className="flex items-center gap-2 truncate">
+                  <svg className="w-4 h-4 text-teal-400 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18M7 8h10M11 12h4" />
+                  </svg>
+                  <span className="truncate">{filter === 'All' ? 'All Categories' : filter}</span>
+                </div>
+                <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 flex-shrink-0 ${catDropdownOpen ? 'rotate-180 text-teal-500' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {/* Glassmorphism custom dropdown menu */}
+              <AnimatePresence>
+                {catDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full left-0 right-0 sm:w-56 mt-2 bg-white/95 dark:bg-gray-800/95 rounded-2xl shadow-2xl border border-gray-200/80 dark:border-gray-700/80 p-1.5 z-50 backdrop-blur-2xl"
+                    role="listbox"
+                  >
+                    {categories.map((cat) => {
+                      const isSelected = filter === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setFilter(cat);
+                            setCatDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-teal-500 text-white shadow-md shadow-teal-500/20'
+                              : 'text-gray-700 dark:text-gray-200 hover:bg-teal-50 dark:hover:bg-gray-700/60 hover:text-teal-600 dark:hover:text-teal-400'
+                          }`}
+                          role="option"
+                          aria-selected={isSelected}
+                        >
+                          <span>{cat === 'All' ? 'All Categories' : cat}</span>
+                          {isSelected && <FaCheck className="text-white text-xs" />}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Search button */}

@@ -444,6 +444,7 @@ const LoginForm = ({ onSwitch, onForgot, onSuccess }) => {
 // ─── Signup form ──────────────────────────────────────────────────────────────
 const SignupForm = ({ onSwitch, onSuccess }) => {
   const { signUp } = useAuth();
+  const [showEmailForm, setShowEmailForm] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -524,164 +525,212 @@ const SignupForm = ({ onSwitch, onSuccess }) => {
       <GoogleButton text="Sign up with Google" />
       <AuthDivider />
 
-      <form onSubmit={handleSubmit} className="space-y-4" id="signup-form">
-        {/* Full name */}
-        <div className="relative">
-          <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <input
-            id="signup-name"
-            type="text"
-            placeholder="Full name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            required
-            className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 border-gray-200 dark:border-gray-600
-              bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
-              focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all duration-300"
-          />
-        </div>
-
-        {/* Email */}
-        <div className="relative">
-          <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <input
-            id="signup-email"
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 border-gray-200 dark:border-gray-600
-              bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
-              focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all duration-300"
-          />
-        </div>
-
-        {/* Password + strength indicator */}
-        <div className="space-y-2">
-          <PasswordInput
-            id="signup-password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <StrengthBar password={password} />
-        </div>
-
-        {/* Confirm Password */}
-        <div className="relative">
-          <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <input
-            id="signup-confirm-password"
-            type="password"
-            placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            className={`w-full pl-11 pr-12 py-3.5 rounded-xl border-2 transition-all duration-300 outline-none
-              bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
-              focus:ring-2 focus:ring-teal-500/20 ${confirmPassword === ''
-                ? 'border-gray-200 dark:border-gray-600 focus:border-teal-500'
-                : passwordsMatch
-                  ? 'border-teal-500 focus:border-teal-500'
-                  : 'border-red-400 focus:border-red-400 focus:ring-red-400/20'
-              }`}
-          />
-          {/* Match indicator icon */}
-          {confirmPassword && (
-            <span className="absolute right-4 top-1/2 -translate-y-1/2">
-              {passwordsMatch
-                ? <FaCheckCircle className="text-teal-500" />
-                : <FaTimesCircle className="text-red-400" />}
-            </span>
-          )}
-          {/* Match message */}
-          {confirmPassword && !passwordsMatch && (
-            <p className="text-xs text-red-500 mt-1 ml-1">Passwords do not match</p>
-          )}
-        </div>
-
-        {/* Privacy Policy checkbox */}
-        <div className="flex items-start gap-3 py-1">
-          <button
-            type="button"
-            onClick={() => {
-              if (!privacyAccepted) {
-                // Open modal to force read
-                setShowPrivacyModal(true);
-              } else {
-                setPrivacyAccepted(false);
-              }
-            }}
-            className={`w-5 h-5 rounded border-2 flex-shrink-0 mt-0.5 flex items-center justify-center transition-all duration-200 ${privacyAccepted
-              ? 'bg-teal-500 border-teal-500'
-              : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-teal-400'
-              }`}
-            id="privacy-checkbox"
-            aria-label="Accept Privacy Policy"
+      <AnimatePresence mode="wait">
+        {!showEmailForm ? (
+          <motion.div
+            key="signup-choice"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-4"
           >
-            {privacyAccepted && <FaCheckCircle className="text-white text-[10px]" />}
-          </button>
-          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug">
-            I have read and agree to the{' '}
-            <button
+            {/* Sign up with Email button */}
+            <motion.button
               type="button"
-              onClick={() => setShowPrivacyModal(true)}
-              className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
-              id="open-privacy-modal-btn"
+              onClick={() => setShowEmailForm(true)}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-bold text-sm shadow-sm hover:bg-gray-50 dark:hover:bg-gray-750 hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-400 transition-all duration-200 cursor-pointer"
+              id="signup-with-email-btn"
             >
-              Privacy Policy
-            </button>
-          </p>
-        </div>
+              <FaEnvelope className="text-teal-500 text-base" />
+              <span>Sign up with Email</span>
+            </motion.button>
 
-        {/* Cloudflare Turnstile CAPTCHA */}
-        {turnstileSiteKey && (
-          <div className="flex justify-center">
-            <Turnstile
-              siteKey={turnstileSiteKey}
-              onSuccess={setTurnstileToken}
-              onError={() => setTurnstileToken('')}
-              onExpire={() => setTurnstileToken('')}
-              options={{ theme: 'auto', size: 'normal' }}
-            />
-          </div>
-        )}
-
-        {/* Submit */}
-        <motion.button
-          type="submit"
-          disabled={loading || (turnstileSiteKey && !turnstileToken)}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-white 
-            font-bold text-base shadow-lg shadow-teal-500/30 hover:shadow-xl hover:shadow-teal-500/40
-            disabled:opacity-60 disabled:cursor-not-allowed transition-shadow duration-300"
-          id="signup-submit-btn"
-        >
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-              Creating account...
-            </span>
-          ) : (
-            'Create Account'
-          )}
-        </motion.button>
-
-        {/* Switch to login */}
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
-          Already have an account?{' '}
-          <button
-            type="button"
-            onClick={onSwitch}
-            className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
-            id="switch-to-login-btn"
+            {/* Switch to login */}
+            <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={onSwitch}
+                className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
+                id="switch-to-login-btn"
+              >
+                Sign in
+              </button>
+            </p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="signup-fields"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={spring}
+            className="space-y-4"
           >
-            Sign in
-          </button>
-        </p>
-      </form>
+            <form onSubmit={handleSubmit} className="space-y-4" id="signup-form">
+              {/* Full name */}
+              <div className="relative">
+                <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+                <input
+                  id="signup-name"
+                  type="text"
+                  placeholder="Full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 border-gray-200 dark:border-gray-600
+                    bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
+                    focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all duration-300"
+                />
+              </div>
+
+              {/* Email */}
+              <div className="relative">
+                <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+                <input
+                  id="signup-email"
+                  type="email"
+                  placeholder="Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 border-gray-200 dark:border-gray-600
+                    bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
+                    focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all duration-300"
+                />
+              </div>
+
+              {/* Password + strength indicator */}
+              <div className="space-y-2">
+                <PasswordInput
+                  id="signup-password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <StrengthBar password={password} />
+              </div>
+
+              {/* Confirm Password */}
+              <div className="relative">
+                <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+                <input
+                  id="signup-confirm-password"
+                  type="password"
+                  placeholder="Confirm password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  className={`w-full pl-11 pr-12 py-3.5 rounded-xl border-2 transition-all duration-300 outline-none
+                    bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
+                    focus:ring-2 focus:ring-teal-500/20 ${confirmPassword === ''
+                      ? 'border-gray-200 dark:border-gray-600 focus:border-teal-500'
+                      : passwordsMatch
+                        ? 'border-teal-500 focus:border-teal-500'
+                        : 'border-red-400 focus:border-red-400 focus:ring-red-400/20'
+                    }`}
+                />
+                {/* Match indicator icon */}
+                {confirmPassword && (
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2">
+                    {passwordsMatch
+                      ? <FaCheckCircle className="text-teal-500" />
+                      : <FaTimesCircle className="text-red-400" />}
+                  </span>
+                )}
+                {/* Match message */}
+                {confirmPassword && !passwordsMatch && (
+                  <p className="text-xs text-red-500 mt-1 ml-1">Passwords do not match</p>
+                )}
+              </div>
+
+              {/* Privacy Policy checkbox */}
+              <div className="flex items-start gap-3 py-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!privacyAccepted) {
+                      // Open modal to force read
+                      setShowPrivacyModal(true);
+                    } else {
+                      setPrivacyAccepted(false);
+                    }
+                  }}
+                  className={`w-5 h-5 rounded border-2 flex-shrink-0 mt-0.5 flex items-center justify-center transition-all duration-200 ${privacyAccepted
+                    ? 'bg-teal-500 border-teal-500'
+                    : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-teal-400'
+                    }`}
+                  id="privacy-checkbox"
+                  aria-label="Accept Privacy Policy"
+                >
+                  {privacyAccepted && <FaCheckCircle className="text-white text-[10px]" />}
+                </button>
+                <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug">
+                  I have read and agree to the{' '}
+                  <button
+                    type="button"
+                    onClick={() => setShowPrivacyModal(true)}
+                    className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
+                    id="open-privacy-modal-btn"
+                  >
+                    Privacy Policy
+                  </button>
+                </p>
+              </div>
+
+              {/* Cloudflare Turnstile CAPTCHA */}
+              {turnstileSiteKey && (
+                <div className="flex justify-center">
+                  <Turnstile
+                    siteKey={turnstileSiteKey}
+                    onSuccess={setTurnstileToken}
+                    onError={() => setTurnstileToken('')}
+                    onExpire={() => setTurnstileToken('')}
+                    options={{ theme: 'auto', size: 'normal' }}
+                  />
+                </div>
+              )}
+
+              {/* Submit */}
+              <motion.button
+                type="submit"
+                disabled={loading || (turnstileSiteKey && !turnstileToken)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-white 
+                  font-bold text-base shadow-lg shadow-teal-500/30 hover:shadow-xl hover:shadow-teal-500/40
+                  disabled:opacity-60 disabled:cursor-not-allowed transition-shadow duration-300"
+                id="signup-submit-btn"
+              >
+                {loading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    Creating account...
+                  </span>
+                ) : (
+                  'Create Account'
+                )}
+              </motion.button>
+
+              {/* Switch to login */}
+              <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={onSwitch}
+                  className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
+                  id="switch-to-login-btn"
+                >
+                  Sign in
+                </button>
+              </p>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Privacy Policy Modal — only unlocks accept once user has scrolled to bottom */}
       <PrivacyPolicyModal
