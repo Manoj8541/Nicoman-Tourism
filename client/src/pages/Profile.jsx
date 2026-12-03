@@ -465,8 +465,8 @@ const Profile = () => {
 
             {!editing && (
               isDemoAdmin ? (
-                <span className="px-2.5 py-1 text-xs font-semibold rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 flex-shrink-0">
-                  🔒 Locked in Demo Mode
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 flex-shrink-0">
+                  <FaLock size={10} /> Locked in Demo Mode
                 </span>
               ) : (
                 <button onClick={() => setEditing(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 font-semibold text-xs hover:bg-teal-100 transition-colors flex-shrink-0">

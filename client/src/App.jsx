@@ -10,6 +10,7 @@ import Home from './pages/Home';
 import TouristPlaces from './pages/TouristPlaces';
 import Hotels from './pages/Hotels';
 import Ferries from './pages/Ferries';
+import Rentals from './pages/Rentals';
 import Feedback from './pages/Feedback';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
@@ -36,6 +37,7 @@ function ScrollToTop() {
 }
 
 // Lazy-loaded pages (only fetched when the route is visited)
+const Vlogs = lazy(() => import('./pages/Vlogs'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Bookings = lazy(() => import('./pages/Bookings'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
@@ -82,6 +84,8 @@ function AppRoutes() {
       <Route path="/tourist-places" element={<TouristPlaces />} />
       <Route path="/hotels" element={<Hotels />} />
       <Route path="/ferries" element={<Ferries />} />
+      <Route path="/rentals" element={<Rentals />} />
+      <Route path="/vlogs" element={<Vlogs />} />
       {/* Redirect old individual URLs so bookmarks still resolve */}
       <Route path="/ship-schedule" element={<Navigate to="/ferries" replace />} />
       <Route path="/route-map" element={<Navigate to="/ferries" replace />} />

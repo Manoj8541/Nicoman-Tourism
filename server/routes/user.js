@@ -303,9 +303,15 @@ router.delete('/account', async (req, res) => {
     try {
       await supabase.from('customer_queries').delete().eq('user_id', user.id);
       await supabase.from('feedback').delete().eq('user_id', user.id);
+      await supabase.from('rental_bookings').delete().eq('user_id', user.id);
+      await supabase.from('bookings').delete().eq('user_id', user.id);
+      await supabase.from('ferry_bookings').delete().eq('user_id', user.id);
       if (user.email) {
         await supabase.from('customer_queries').delete().eq('email', user.email);
         await supabase.from('feedback').delete().eq('email', user.email);
+        await supabase.from('rental_bookings').delete().eq('driver_email', user.email);
+        await supabase.from('bookings').delete().eq('guest_email', user.email);
+        await supabase.from('ferry_bookings').delete().eq('passenger_email', user.email);
       }
     } catch (cleanErr) {
       console.warn('[user-account] Trace cleanup error:', cleanErr.message);

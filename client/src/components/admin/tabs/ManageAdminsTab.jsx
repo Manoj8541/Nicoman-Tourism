@@ -158,7 +158,7 @@ export default function ManageAdminsTab() {
 
         {/* Live User Details Preview Card */}
         {lookingUp && (
-          <p className="text-xs text-gray-400 italic">Fetching user details from Supabase...</p>
+          <p className="text-xs text-gray-400 italic">Fetching user details...</p>
         )}
 
         {lookupUser && lookupUser !== 'not_found' && (
@@ -175,11 +175,10 @@ export default function ManageAdminsTab() {
               <p className="text-gray-500 truncate">{lookupUser.email}</p>
               {lookupUser.phone && <p className="text-[11px] text-teal-600 dark:text-teal-400 font-semibold">{lookupUser.phone}</p>}
             </div>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-              lookupUser.role === 'superadmin' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600' :
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${lookupUser.role === 'superadmin' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600' :
               lookupUser.role === 'admin' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600' :
-              'bg-blue-100 dark:bg-blue-900/30 text-blue-600'
-            }`}>
+                'bg-blue-100 dark:bg-blue-900/30 text-blue-600'
+              }`}>
               Current Role: {lookupUser.role}
             </span>
           </div>
@@ -218,11 +217,10 @@ export default function ManageAdminsTab() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{admin.full_name || 'Admin User'}</p>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                  admin.role === 'superadmin'
-                    ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 border border-purple-200 dark:border-purple-800'
-                    : 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 border border-amber-200 dark:border-amber-800'
-                }`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${admin.role === 'superadmin'
+                  ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 border border-purple-200 dark:border-purple-800'
+                  : 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 border border-amber-200 dark:border-amber-800'
+                  }`}>
                   {admin.role}
                 </span>
               </div>

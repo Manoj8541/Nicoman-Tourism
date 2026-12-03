@@ -17,6 +17,7 @@ import TouristPlacesTab from '../components/admin/tabs/TouristPlacesTab';
 import ShipScheduleTab from '../components/admin/tabs/ShipScheduleTab';
 import BookingsTab from '../components/admin/tabs/BookingsTab';
 import FerryBookingsTab from '../components/admin/tabs/FerryBookingsTab';
+import RentalBookingsTab from '../components/admin/tabs/RentalBookingsTab';
 import QueriesTab from '../components/admin/tabs/QueriesTab';
 import FeedbackTab from '../components/admin/tabs/FeedbackTab';
 import AlertsTab from '../components/admin/tabs/AlertsTab';
@@ -164,11 +165,12 @@ const AdminDashboard = () => {
           )}
 
           <div key={activeTab} className="card p-4 sm:p-5 transition-opacity duration-200">
-            {activeTab === 'hotels'         && <HotelsTab />}
+            {activeTab === 'hotels'         && <HotelsTab initialSubTab="hotels" />}
             {activeTab === 'tourist-places' && <TouristPlacesTab />}
-            {activeTab === 'ship-schedule'  && <ShipScheduleTab />}
-            {activeTab === 'bookings'         && <BookingsTab />}
-            {activeTab === 'ferry-bookings'   && <FerryBookingsTab />}
+            {activeTab === 'ship-schedule'  && <ShipScheduleTab initialSubTab="schedules" />}
+            {activeTab === 'bookings'         && <HotelsTab initialSubTab="bookings" />}
+            {activeTab === 'ferry-bookings'   && <ShipScheduleTab initialSubTab="bookings" />}
+            {activeTab === 'rental-bookings'  && <RentalBookingsTab />}
             {activeTab === 'queries'          && <QueriesTab />}
             {activeTab === 'feedback'         && <FeedbackTab />}
             {activeTab === 'alerts'           && <AlertsTab />}

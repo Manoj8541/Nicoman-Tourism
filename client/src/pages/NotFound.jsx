@@ -34,10 +34,7 @@ export default function NotFound() {
         </motion.svg>
       </div>
 
-      {/* Floating island emoji */}
-      <div className="absolute top-1/4 left-1/4 text-4xl opacity-20 select-none pointer-events-none">🌴</div>
-      <div className="absolute top-1/3 right-1/4 text-3xl opacity-20 select-none pointer-events-none">⛵</div>
-      <div className="absolute bottom-1/3 left-1/6 text-2xl opacity-20 select-none pointer-events-none">🐠</div>
+
 
       <div className="text-center relative z-10">
         {/* 404 number */}

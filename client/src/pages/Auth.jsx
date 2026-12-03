@@ -164,7 +164,7 @@ const ForgotPasswordForm = ({ onBack }) => {
           onClick={onBack}
           className="text-teal-600 dark:text-teal-400 font-semibold hover:underline text-sm"
         >
-          ← Back to Sign In
+          Back to Sign In
         </button>
       </motion.div>
     );
@@ -225,7 +225,7 @@ const ForgotPasswordForm = ({ onBack }) => {
           className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
           id="back-to-login-btn"
         >
-          ← Back to Sign In
+          Back to Sign In
         </button>
       </p>
     </form>
@@ -267,7 +267,7 @@ const GoogleButton = ({ text = 'Continue with Google', onSuccess }) => {
     if (error) {
       toast.error('Google Sign-In failed: ' + error);
     } else {
-      toast.success('🙏 Welcome to Nicoman Tourism!');
+      toast.success('Welcome to Nicoman Tourism!');
       if (onSuccess) onSuccess();
       else navigate('/');
     }
@@ -355,7 +355,7 @@ const LoginForm = ({ onSwitch, onForgot, onSuccess }) => {
     if (error) {
       toast.error(typeof error === 'string' ? error : error?.message || 'Authentication failed');
     } else {
-      toast.success('🙏 Welcome back!');
+      toast.success('Welcome back!');
       onSuccess();
     }
   };
@@ -383,62 +383,62 @@ const LoginForm = ({ onSwitch, onForgot, onSuccess }) => {
           />
         </div>
 
-      {/* Password */}
-      <PasswordInput
-        id="login-password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+        {/* Password */}
+        <PasswordInput
+          id="login-password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      {/* Forgot password link */}
-      <div className="flex justify-end -mt-1">
-        <button
-          type="button"
-          onClick={onForgot}
-          className="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium"
-          id="forgot-password-link"
-        >
-          Forgot password?
-        </button>
-      </div>
+        {/* Forgot password link */}
+        <div className="flex justify-end -mt-1">
+          <button
+            type="button"
+            onClick={onForgot}
+            className="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium"
+            id="forgot-password-link"
+          >
+            Forgot password?
+          </button>
+        </div>
 
-      {/* Submit */}
-      <motion.button
-        type="submit"
-        disabled={loading}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-white 
+        {/* Submit */}
+        <motion.button
+          type="submit"
+          disabled={loading}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-white 
           font-bold text-base shadow-lg shadow-teal-500/30 hover:shadow-xl hover:shadow-teal-500/40
           disabled:opacity-60 disabled:cursor-not-allowed transition-shadow duration-300"
-        id="login-submit-btn"
-      >
-        {loading ? (
-          <span className="flex items-center justify-center gap-2">
-            <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-            Signing in...
-          </span>
-        ) : (
-          'Sign In'
-        )}
-      </motion.button>
-
-      {/* Switch to signup */}
-      <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
-        Don't have an account?{' '}
-        <button
-          type="button"
-          onClick={onSwitch}
-          className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
-          id="switch-to-signup-btn"
+          id="login-submit-btn"
         >
-          Create one
-        </button>
-      </p>
-    </form>
-  </div>
-);
+          {loading ? (
+            <span className="flex items-center justify-center gap-2">
+              <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+              Signing in...
+            </span>
+          ) : (
+            'Sign In'
+          )}
+        </motion.button>
+
+        {/* Switch to signup */}
+        <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
+          Don't have an account?{' '}
+          <button
+            type="button"
+            onClick={onSwitch}
+            className="text-teal-600 dark:text-teal-400 font-semibold hover:underline"
+            id="switch-to-signup-btn"
+          >
+            Create one
+          </button>
+        </p>
+      </form>
+    </div>
+  );
 };
 
 // ─── Signup form ──────────────────────────────────────────────────────────────
@@ -892,7 +892,7 @@ const Auth = () => {
           className="text-center mt-6 text-sm text-gray-500 dark:text-gray-400"
         >
           <Link to="/" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
-            ← Back to Nicoman Tourism
+            Back to Nicoman Tourism
           </Link>
         </motion.p>
       </div>

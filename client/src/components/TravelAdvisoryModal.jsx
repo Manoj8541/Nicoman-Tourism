@@ -16,7 +16,8 @@ import {
   FaIdCard,
   FaMapMarkerAlt,
   FaChevronDown,
-  FaCheck
+  FaCheck,
+  FaBan
 } from 'react-icons/fa';
 import { GiIsland, GiCoral } from 'react-icons/gi';
 
@@ -448,8 +449,8 @@ const TravelAdvisoryModal = ({ isOpen, onClose }) => {
                   <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
                     Transit on the Andaman Trunk Road between Jirkatang and Middle Strait moves exclusively in escorted convoys. Vehicle speed is capped at 40 km/h with windows rolled up.
                   </p>
-                  <p className="text-[11px] text-rose-500 font-bold">
-                    🚫 Absolute Ban: Interacting, gesturing, photographing, or giving food to Jarawa tribe members carries 3 to 7 years non-bailable imprisonment.
+                  <p className="text-[11px] text-rose-500 font-bold flex items-center gap-1.5">
+                    <FaBan size={11} /> Absolute Ban: Interacting, gesturing, photographing, or giving food to Jarawa tribe members carries 3 to 7 years non-bailable imprisonment.
                   </p>
                 </div>
 

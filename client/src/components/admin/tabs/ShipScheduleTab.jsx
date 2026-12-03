@@ -7,7 +7,7 @@ import {
   FaSearch, FaBell, FaUserShield, FaEye, FaEyeSlash,
   FaShieldAlt, FaRedo, FaTicketAlt, FaPhone, FaUser, FaUserFriends,
   FaExclamationTriangle, FaUserSlash, FaUndoAlt, FaTrashAlt,
-  FaInfoCircle
+  FaInfoCircle, FaWrench
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import axios from 'axios';
@@ -25,10 +25,13 @@ import {
   STATUS_BADGE,
   WEEK_DAYS,
   matchesBookingDateRange,
-  BookingConflictModal
+  BookingConflictModal,
+  BlockedDatesCalendarPicker
 } from '../AdminShared';
+import FerryBookingsTab from './FerryBookingsTab';
 
-export default function ShipScheduleTab() {
+export default function ShipScheduleTab({ initialSubTab = 'schedules' }) {
+  const [activeSubTab, setActiveSubTab] = useState(initialSubTab);
   const [schedules, setSchedules] = useState(adminCache.schedules || []);
   const [loading, setLoading] = useState(!adminCache.schedules);
   const [modal, setModal] = useState(null);
@@ -47,6 +50,9 @@ export default function ShipScheduleTab() {
     departure_lat: '', departure_lng: '',
     arrival_lat: '', arrival_lng: '',
     waypoints: '',
+    is_under_maintenance: false,
+    maintenance_reason: '',
+    closed_dates: '',
   };
 
   const load = useCallback(async (isSilent = false) => {
@@ -66,7 +72,7 @@ export default function ShipScheduleTab() {
 
   useEffect(() => { load(!!adminCache.schedules); }, [load]);
 
-  const openAdd  = () => { setForm(BLANK); setModal('add'); };
+  const openAdd = () => { setForm(BLANK); setModal('add'); };
   const openEdit = (s) => {
     setForm({
       ...BLANK, ...s,
@@ -79,6 +85,9 @@ export default function ShipScheduleTab() {
       arrival_lat: s.arrival_lat ?? '',
       arrival_lng: s.arrival_lng ?? '',
       waypoints: s.waypoints ? (typeof s.waypoints === 'string' ? s.waypoints : JSON.stringify(s.waypoints)) : '',
+      is_under_maintenance: Boolean(s.is_under_maintenance),
+      maintenance_reason: s.maintenance_reason || '',
+      closed_dates: Array.isArray(s.closed_dates) ? s.closed_dates.join(', ') : (s.closed_dates || ''),
     });
     setModal(s);
   };
@@ -138,39 +147,37 @@ export default function ShipScheduleTab() {
       arrival_lat: arrLat,
       arrival_lng: arrLng,
       waypoints: parsedWaypoints,
+      is_under_maintenance: Boolean(form.is_under_maintenance),
+      maintenance_reason: form.maintenance_reason || '',
+      closed_dates: typeof form.closed_dates === 'string'
+        ? form.closed_dates.split(',').map(s => s.trim()).filter(Boolean)
+        : (Array.isArray(form.closed_dates) ? form.closed_dates : []),
     };
 
-    // Instant Optimistic Update
+    // Sync with database first before showing success (never silently strip fields)
+    setSaving(true);
     const isAdding = modal === 'add';
-    const tempId = isAdding ? 'temp-' + Date.now() : modal.id;
-    const optimisticSchedule = { ...payload, id: tempId };
-
-    if (isAdding) {
-      setSchedules(prev => [optimisticSchedule, ...prev]);
-      adminCache.schedules = [optimisticSchedule, ...(adminCache.schedules || [])];
-      toast.success('Route added with dynamic fare!');
-    } else {
-      setSchedules(prev => prev.map(s => s.id === modal.id ? optimisticSchedule : s));
-      adminCache.schedules = (adminCache.schedules || []).map(s => s.id === modal.id ? optimisticSchedule : s);
-      toast.success('Route updated with dynamic fare!');
-    }
-    setModal(null);
-
-    // Background sync
     try {
       const headers = await getAdminHeaders();
       if (isAdding) {
         const { data } = await axios.post('/api/admin/ship-schedule', payload, { headers });
-        if (data?.id) {
-          setSchedules(prev => prev.map(s => s.id === tempId ? data : s));
-          adminCache.schedules = (adminCache.schedules || []).map(s => s.id === tempId ? data : s);
-        }
+        const savedSchedule = data?.id ? data : { ...payload, id: 'temp-' + Date.now() };
+        setSchedules(prev => [savedSchedule, ...prev]);
+        adminCache.schedules = [savedSchedule, ...(adminCache.schedules || [])];
+        toast.success('Route added successfully!');
       } else {
-        await axios.put(`/api/admin/ship-schedule?id=${modal.id}`, payload, { headers });
+        const { data } = await axios.put(`/api/admin/ship-schedule?id=${modal.id}`, payload, { headers });
+        const savedSchedule = data?.id ? data : { ...payload, id: modal.id };
+        setSchedules(prev => prev.map(s => s.id === modal.id ? savedSchedule : s));
+        adminCache.schedules = (adminCache.schedules || []).map(s => s.id === modal.id ? savedSchedule : s);
+        toast.success('Route updated successfully!');
       }
+      setModal(null);
     } catch (err) {
-      toast.error('Sync failed: ' + (err.response?.data?.error || err.message));
-      load(false);
+      const errMsg = err.response?.data?.error || err.message || 'Save failed';
+      toast.error('Failed to save route: ' + errMsg);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -202,22 +209,56 @@ export default function ShipScheduleTab() {
   if (loading) return <Spinner />;
 
   return (
-    <>
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
-        <div className="relative flex-1">
-          <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-600 dark:text-blue-400 pointer-events-none" size={14} />
-          <input
-            type="text"
-            placeholder="Search by ship name, from or to port..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-          />
+    <div className="space-y-5">
+      {/* ── Sub-Tab Switcher (Merged Ferry Schedules & Bookings) ─────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-4">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('schedules')}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
+              activeSubTab === 'schedules'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md shadow-blue-500/25'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+            }`}
+          >
+            <FaShip size={14} />
+            <span>Schedules &amp; Vessels ({schedules.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('bookings')}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
+              activeSubTab === 'bookings'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md shadow-blue-500/25'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+            }`}
+          >
+            <FaTicketAlt size={14} />
+            <span>Ferry Bookings</span>
+          </button>
         </div>
-        <button onClick={openAdd} className="btn-primary flex items-center justify-center gap-1.5 text-xs sm:text-sm px-4 py-2.5 flex-shrink-0">
-          <FaPlus size={11} /> Add Route
-        </button>
       </div>
+
+      {activeSubTab === 'bookings' ? (
+        <FerryBookingsTab />
+      ) : (
+        <>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+            <div className="relative flex-1">
+              <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-600 dark:text-blue-400 pointer-events-none" size={14} />
+              <input
+                type="text"
+                placeholder="Search by ship name, from or to port..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+              />
+            </div>
+            <button onClick={openAdd} className="btn-primary flex items-center justify-center gap-1.5 text-xs sm:text-sm px-4 py-2.5 flex-shrink-0">
+              <FaPlus size={11} /> Add Route
+            </button>
+          </div>
       <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-3">
         <span>{filtered.length} of {schedules.length} routes</span>
         <button onClick={() => load(false)} className="flex items-center gap-1 hover:text-teal-600 dark:hover:text-teal-400">
@@ -234,7 +275,19 @@ export default function ShipScheduleTab() {
               <FaShip size={14} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{s.ship_name}</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{s.ship_name}</p>
+                {s.is_under_maintenance && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                    <FaWrench size={9} /> Under Dry-Dock
+                  </span>
+                )}
+                {Array.isArray(s.closed_dates) && s.closed_dates.length > 0 && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                    <FaCalendarAlt size={9} /> {s.closed_dates.length} Blackout Date(s)
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{s.from} → {s.to} · {s.departure_time} – {s.arrival_time}</p>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
@@ -279,7 +332,7 @@ export default function ShipScheduleTab() {
                   disabled={saving}
                   className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 touch-manipulation disabled:opacity-50"
                 >
-                  <FaCheck /> {modal === 'add' ? 'Add Route' : 'Update Route'}
+                  {modal === 'add' ? 'Add Route' : 'Update Route'}
                 </button>
               </>
             }
@@ -349,7 +402,7 @@ export default function ShipScheduleTab() {
                         ${form.status === v
                           ? v === 'on_time' ? 'bg-green-500 border-green-500 text-white'
                             : v === 'delayed' ? 'bg-amber-500 border-amber-500 text-white'
-                            : 'bg-red-500 border-red-500 text-white'
+                              : 'bg-red-500 border-red-500 text-white'
                           : 'bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300'
                         }`}
                     >
@@ -392,6 +445,47 @@ export default function ShipScheduleTab() {
                   </Field>
                 </div>
               </div>
+
+              {/* Dry-Dock Maintenance & Weather Blackout Dates */}
+              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <strong className="text-xs font-bold text-gray-900 dark:text-white block">
+                      Vessel Dry-Dock / Maintenance Mode
+                    </strong>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      Temporarily disable bookings due to dry-dock overhaul, engine servicing, or sea trials.
+                    </p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(form.is_under_maintenance)}
+                      onChange={e => set('is_under_maintenance', e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500" />
+                  </label>
+                </div>
+
+                {form.is_under_maintenance && (
+                  <Field label="Dry-Dock / Overhaul Notice">
+                    <input
+                      className="input-field"
+                      value={form.maintenance_reason || ''}
+                      onChange={e => set('maintenance_reason', e.target.value)}
+                      placeholder="e.g. Vessel in dry dock for routine hull inspection & safety overhaul"
+                    />
+                  </Field>
+                )}
+
+                <BlockedDatesCalendarPicker
+                  value={form.closed_dates || ''}
+                  onChange={val => set('closed_dates', val)}
+                  label="Cyclone / Sea Condition Blackout Dates"
+                  placeholder="No blackout dates set. Click 'Open Calendar' to block dates."
+                />
+              </div>
             </div>
           </Modal>
         )}
@@ -404,6 +498,8 @@ export default function ShipScheduleTab() {
           onCancel={() => setConfirm(null)}
         />
       )}
-    </>
+        </>
+      )}
+    </div>
   );
 }

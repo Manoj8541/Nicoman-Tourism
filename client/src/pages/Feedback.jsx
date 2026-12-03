@@ -226,7 +226,6 @@ const Feedback = () => {
     <div className="min-h-screen pt-24 md:pt-28 pb-16 px-4">
       <div className="max-w-7xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-          <span className="inline-block px-4 py-2 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-full text-sm font-semibold mb-4">FEEDBACK</span>
           <h1 className="text-4xl md:text-6xl font-black text-gray-900 dark:text-white mb-4">
             Share Your <span className="gradient-text">Experience</span>
           </h1>

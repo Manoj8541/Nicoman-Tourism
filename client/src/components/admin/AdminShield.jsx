@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaShieldAlt, FaLock, FaKey, FaEye, FaEyeSlash, FaSignOutAlt } from 'react-icons/fa';
+import { FaShieldAlt, FaLock, FaKey, FaEye, FaEyeSlash, FaSignOutAlt, FaClock } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
@@ -154,7 +154,10 @@ export default function AdminShield({ children }) {
       // 1. Check for 30-minute auto logout
       if (idleTime >= INACTIVITY_LOGOUT_MS) {
         clearInterval(interval);
-        toast('Admin session expired after 30 minutes of inactivity', { icon: '⏱️' });
+        toast('Admin session expired after 30 minutes of inactivity', {
+          icon: <FaClock className="text-amber-500 text-lg flex-shrink-0" />,
+          id: 'admin-timeout-toast',
+        });
         localStorage.removeItem(STORAGE_KEY_LOCKED);
         localStorage.removeItem(STORAGE_KEY_LAST_ACTIVITY);
         signOut().then(() => {
@@ -350,7 +353,6 @@ export default function AdminShield({ children }) {
                         </>
                       ) : (
                         <>
-                          <FaKey size={13} />
                           <span>Unlock Dashboard</span>
                         </>
                       )}

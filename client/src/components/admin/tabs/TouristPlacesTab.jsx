@@ -59,7 +59,7 @@ export default function TouristPlacesTab() {
 
   useEffect(() => { load(!!adminCache.places); }, [load]);
 
-  const openAdd  = () => { setForm(BLANK); setModal('add'); };
+  const openAdd = () => { setForm(BLANK); setModal('add'); };
   const openEdit = (p) => { setForm({ ...p, pendingImage: null, lat: p.lat ?? '', lng: p.lng ?? '' }); setModal(p); };
 
   const handleSave = async () => {
@@ -242,7 +242,7 @@ export default function TouristPlacesTab() {
                   disabled={saving}
                   className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 touch-manipulation disabled:opacity-50"
                 >
-                  <FaCheck /> {modal === 'add' ? 'Add Place' : 'Update Place'}
+                  {modal === 'add' ? 'Add Place' : 'Update Place'}
                 </button>
               </>
             }

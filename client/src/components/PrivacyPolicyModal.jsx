@@ -6,28 +6,28 @@ import { FaShieldAlt, FaTimes, FaCheckCircle, FaChevronDown } from 'react-icons/
 // ─── Privacy Policy text sections (Engaging & attractive for visitors) ─────
 const SECTIONS = [
   {
-    title: '1. 🏝️ About This Website & Imagery Disclaimer',
-    body: `This is an independent demonstration website for Nicoman (Andaman & Nicobar Islands) Tourism, built as a showcase project. It is NOT an official government portal. Any bookings, feedback, or queries submitted here are for demonstration purposes only and will NOT result in real travel reservations or commercial transactions.\n\n🖼️ All images displayed across hotels, tourist places, and attractions are illustrative representations (similar and representative, not exact identical property photos). The developers and maintainers are not responsible for any real-world decisions, actions, or consequences arising from the use of this demonstration platform.`,
+    title: '1. About This Website & Imagery Disclaimer',
+    body: `This is an independent demonstration website for Nicoman (Andaman & Nicobar Islands) Tourism, built as a showcase project. It is NOT an official government portal. Any bookings, feedback, or queries submitted here are for demonstration purposes only and will NOT result in real travel reservations or commercial transactions.\n\nAll images displayed across hotels, tourist places, and attractions are illustrative representations (similar and representative, not exact identical property photos). The developers and maintainers are not responsible for any real-world decisions, actions, or consequences arising from the use of this demonstration platform.`,
   },
   {
-    title: '2. 🔐 Account Creation & Safe Sign-In Options',
-    body: `You can browse the platform freely. If you choose to create an account, we recommend:\n• ⚡ Signing in safely via Google OAuth (one-click, secure authentication)\n• 🛡️ Or using either disposable / temporary email address or provided demo admin account below if you prefer maximum anonymity\n\nWhen signing up with email/password, we only store your provided name and email address. We never sell, monetize, or share your data with any third-party marketing services or travel operators.\n\n⚠️ Disclaimer: This is a public demonstration sandbox. If you sign up using your personal email or phone number and leave it active without deleting it, the developers are NOT responsible if other visitors or third parties access or misuse your information. We strongly advise to delete your account immediately after testing via top right profile button of:\n • My Profile > Danger Zone and\n • Admin Dashboard > Deleted Accounts > Purge all Traces (in demo admin account)\nif you used personal information for account creation.`,
+    title: '2. Account Creation & Safe Sign-In Options',
+    body: `You can browse the platform freely. If you choose to create an account, we recommend:\n• Signing in safely via Google OAuth (one-click, secure authentication)\n• Or using either disposable / temporary email address or provided demo admin account below if you prefer maximum anonymity\n\nWhen signing up with email/password, we only store your provided name and email address. We never sell, monetize, or share your data with any third-party marketing services or travel operators.\n\nDisclaimer: This is a public demonstration sandbox. If you sign up using your personal email or phone number and leave it active without deleting it, the developers are NOT responsible if other visitors or third parties access or misuse your information. We strongly advise to delete your account immediately after testing via top right profile button of:\n • My Profile > Danger Zone and\n • Admin Dashboard > Deleted Accounts > Purge all Traces (in demo admin account)\nif you used personal information for account creation.`,
   },
   {
-    title: '3. 🗄️ Data Storage & Zero Analytics',
-    body: `• 🔒 Authentication & Storage: Managed securely via Supabase (PostgreSQL) with row-level security and bcrypt password hashing. Passwords are never stored in plain text.\n• 🚫 Zero Analytics: We do NOT use third-party analytics trackers.\n• 🍪 Essential Cookies Only: Minimal session cookies are used strictly to keep your session authenticated and store your dark/light theme preference.`,
+    title: '3. Data Storage & Zero Analytics',
+    body: `• Authentication & Storage: Managed securely via Supabase (PostgreSQL) with row-level security and bcrypt password hashing. Passwords are never stored in plain text.\n• Zero Analytics: We do NOT use third-party analytics trackers.\n• Essential Cookies Only: Minimal session cookies are used strictly to keep your session authenticated and store your dark/light theme preference.`,
   },
   {
-    title: '4. 🗑️ Account Deletion & Right to Erasure',
-    body: `You have the full right and freedom to delete your account permanently on your own at any time without waiting for admin approval:\n1. 👤 Open your Profile page (via the top navigation menu)\n2. ⚠️ Scroll down to the Danger Zone section\n3. 🔴 Click "Delete Account" and complete the confirmation steps\n\n📦 Upon deletion, your profile is immediately archived in a 30-day grace vault and will be permanently purged.`,
+    title: '4. Account Deletion & Right to Erasure',
+    body: `You have the full right and freedom to delete your account permanently on your own at any time without waiting for admin approval:\n1. Open your Profile page (via the top navigation menu)\n2. Scroll down to the Danger Zone section\n3. Click "Delete Account" and complete the confirmation steps\n\nUpon deletion, your profile is immediately archived in a 30-day grace vault and will be permanently purged.`,
   },
   {
-    title: '5. 👑 Public Demo Admin Preview',
-    body: `To allow visitors and testers to explore the Admin Dashboard UI, a public Demo Admin account is provided:\n\n• 📧 Email: demoadmin@nicoman.com\n• 🔑 Password: DemoPassword123!\n\n✨ This account offers read-only access to dashboard data and allows testing the Deleted Accounts recovery vault.`,
+    title: '5. Public Demo Admin Preview',
+    body: `To allow visitors and testers to explore the Admin Dashboard UI, a public Demo Admin account is provided:\n\n• Email: demoadmin@nicoman.com\n• Password: DemoPassword123!\n\nThis account offers read-only access to dashboard data and allows testing the Deleted Accounts recovery vault.`,
   },
   {
-    title: '6. 💬 Support & Inquiries',
-    body: `If you have any questions, encounter any issues, or require account assistance, please contact us directly at:\n\n📧 nicomantourism.myth520@silomails.com\n\n📅 Last Updated: August 2026`,
+    title: '6. Support & Inquiries',
+    body: `If you have any questions, encounter any issues, or require account assistance, please contact us directly at:\n\nEmail: nicomantourism.myth520@silomails.com\n\nLast Updated: August 2026`,
   },
 ];
 

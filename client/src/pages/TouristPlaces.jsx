@@ -10,7 +10,7 @@ import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-lea
 import L from 'leaflet';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FaStar, FaClock, FaSearch, FaTimes, FaChevronRight, FaMapMarkerAlt, FaPassport,
+  FaStar, FaClock, FaSearch, FaTimes, FaChevronRight, FaMapMarkerAlt, FaPassport, FaMapMarkedAlt,
 } from 'react-icons/fa';
 import axios from 'axios';
 import 'leaflet/dist/leaflet.css';
@@ -26,43 +26,43 @@ const STATUS = {
 
 // ── Category visual config ─────────────────────────────────────────────────────
 const CAT = {
-  Beach:      { color: '#3B82F6', bg: '#DBEAFE', text: '#1D4ED8', label: 'Beach' },
-  Nature:     { color: '#10B981', bg: '#D1FAE5', text: '#065F46', label: 'Nature' },
-  Historic:   { color: '#F59E0B', bg: '#FEF3C7', text: '#92400E', label: 'Historic' },
+  Beach: { color: '#3B82F6', bg: '#DBEAFE', text: '#1D4ED8', label: 'Beach' },
+  Nature: { color: '#10B981', bg: '#D1FAE5', text: '#065F46', label: 'Nature' },
+  Historic: { color: '#F59E0B', bg: '#FEF3C7', text: '#92400E', label: 'Historic' },
   Historical: { color: '#F59E0B', bg: '#FEF3C7', text: '#92400E', label: 'Historic' },
-  Island:     { color: '#8B5CF6', bg: '#EDE9FE', text: '#5B21B6', label: 'Island' },
-  Adventure:  { color: '#EF4444', bg: '#FEE2E2', text: '#991B1B', label: 'Adventure' },
-  Cultural:   { color: '#EC4899', bg: '#FCE7F3', text: '#9D174D', label: 'Cultural' },
+  Island: { color: '#8B5CF6', bg: '#EDE9FE', text: '#5B21B6', label: 'Island' },
+  Adventure: { color: '#EF4444', bg: '#FEE2E2', text: '#991B1B', label: 'Adventure' },
+  Cultural: { color: '#EC4899', bg: '#FCE7F3', text: '#9D174D', label: 'Cultural' },
 };
 
 const LEGEND = [
-  { key: 'Beach',     color: '#3B82F6', label: 'Beach' },
-  { key: 'Nature',    color: '#10B981', label: 'Nature' },
-  { key: 'Historic',  color: '#F59E0B', label: 'Historic' },
-  { key: 'Island',    color: '#8B5CF6', label: 'Island' },
+  { key: 'Beach', color: '#3B82F6', label: 'Beach' },
+  { key: 'Nature', color: '#10B981', label: 'Nature' },
+  { key: 'Historic', color: '#F59E0B', label: 'Historic' },
+  { key: 'Island', color: '#8B5CF6', label: 'Island' },
   { key: 'Adventure', color: '#EF4444', label: 'Adventure' },
-  { key: 'Cultural',  color: '#EC4899', label: 'Cultural' },
+  { key: 'Cultural', color: '#EC4899', label: 'Cultural' },
 ];
 
 // ── Coordinate lookup — maps known Andaman location strings to lat/lng ─────────
 // Used when a place fetched from Supabase has no explicit lat/lng columns.
 const ANDAMAN_COORDS = {
-  'Port Blair':        [11.6234, 92.7265],
-  'Havelock Island':   [11.9775, 92.9958],
-  'Havelock':          [11.9775, 92.9958],
-  'Neil Island':       [11.8287, 92.9020],
-  'Neil':              [11.8287, 92.9020],
-  'Middle Andaman':    [12.5000, 92.8000],
-  'North Andaman':     [13.0000, 92.9000],
-  'South Andaman':     [11.6500, 92.7200],
-  'Near Port Blair':   [11.6700, 92.7600],
-  'Little Andaman':    [10.7000, 92.5000],
-  'Diglipur':          [13.2673, 92.9737],
-  'Rangat':            [12.5231, 92.8949],
-  'Mayabunder':        [12.9368, 92.9071],
-  'Baratang':          [12.1774, 92.7575],
-  'Wandoor':           [11.5581, 92.5986],
-  'Chidiyatapu':       [11.4779, 92.6883],
+  'Port Blair': [11.6234, 92.7265],
+  'Havelock Island': [11.9775, 92.9958],
+  'Havelock': [11.9775, 92.9958],
+  'Neil Island': [11.8287, 92.9020],
+  'Neil': [11.8287, 92.9020],
+  'Middle Andaman': [12.5000, 92.8000],
+  'North Andaman': [13.0000, 92.9000],
+  'South Andaman': [11.6500, 92.7200],
+  'Near Port Blair': [11.6700, 92.7600],
+  'Little Andaman': [10.7000, 92.5000],
+  'Diglipur': [13.2673, 92.9737],
+  'Rangat': [12.5231, 92.8949],
+  'Mayabunder': [12.9368, 92.9071],
+  'Baratang': [12.1774, 92.7575],
+  'Wandoor': [11.5581, 92.5986],
+  'Chidiyatapu': [11.4779, 92.6883],
 };
 
 function getCoords(place) {
@@ -87,30 +87,30 @@ function normalizePlace(p) {
   const coords = getCoords(p);
   return {
     ...p,
-    lat:      coords.lat,
-    lng:      coords.lng,
-    image:    p.image    || p.image_url  || '',
-    bestTime: p.bestTime || p.best_time  || 'Year Round',
+    lat: coords.lat,
+    lng: coords.lng,
+    image: p.image || p.image_url || '',
+    bestTime: p.bestTime || p.best_time || 'Year Round',
     category: p.category || 'Nature',
-    rating:   parseFloat(p.rating) || 4.0,
+    rating: parseFloat(p.rating) || 4.0,
   };
 }
 
 // ── Hardcoded fallback — only used if the API call fails entirely ──────────────
 const FALLBACK_PLACES = [
-  { id: 1, name: 'Baratang Island',  lat: 12.1774, lng: 92.7575, category: 'Nature',   rating: 4.4, location: 'Middle Andaman',  description: 'Famous for rare limestone caves and active mud volcanoes.',       image: 'https://tse3.mm.bing.net/th/id/OIP.l_vLrxJC-nsI45eAyOeiHAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3',                                bestTime: 'November to March' },
-  { id: 2, name: 'Elephant Beach',   lat: 12.0280, lng: 93.0000, category: 'Beach',    rating: 4.7, location: 'Havelock Island', description: 'Crystal-clear snorkeling waters and vivid coral reefs.',             image: 'https://www.andamantourism.org/wp-content/uploads/2025/02/Elephant-beach-1-800x444.jpg',                                        bestTime: 'October to May' },
-  { id: 3, name: 'Radhanagar Beach', lat: 11.9820, lng: 92.9640, category: 'Beach',    rating: 4.8, location: 'Havelock Island', description: "Ranked Asia's best beach — turquoise water and powdery white sand.", image: 'https://thumbs.dreamstime.com/b/radhanagar-beach-one-most-famous-attractions-havelock-island-andaman-nicobar-islands-radhanagar-beach-253126594.jpg', bestTime: 'October to May' },
-  { id: 4, name: 'Havelock Island',  lat: 11.9600, lng: 93.0000, category: 'Island',   rating: 4.9, location: 'Havelock Island', description: 'Most popular destination — world-class diving and lush forests.',    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',                                                               bestTime: 'October to May' },
-  { id: 5, name: 'Neil Island',      lat: 11.8300, lng: 93.0300, category: 'Island',   rating: 4.6, location: 'Neil Island',     description: 'Serene island with natural coral bridges and quiet beaches.',       image: 'https://th.bing.com/th/id/R.07552f9c51f70af31487e175bb9c748b?rik=vVXUQWKcCxEV7Q&riu=http%3a%2f%2fwww.andamantourism.org%2fwp-content%2fuploads%2f2017%2f06%2fneils.jpg&ehk=pESrD8gGthu9ZWjDuijnutU8rLzFQGN6NOBPBShE4TM%3d&risl=&pid=ImgRaw&r=0', bestTime: 'November to April' },
-  { id: 6, name: 'Mount Harriet',    lat: 11.7100, lng: 92.7400, category: 'Nature',   rating: 4.3, location: 'South Andaman',   description: 'Highest peak in South Andaman with sweeping forest panoramas.',   image: 'https://images.unsplash.com/photo-1503435980610-a51f3ddfee50?w=800',                                                           bestTime: 'October to April' },
-  { id: 7, name: 'Ross Island',      lat: 11.6775, lng: 92.7635, category: 'Historic', rating: 4.5, location: 'Near Port Blair', description: 'Former British HQ with crumbling colonial ruins and spotted deer.',  image: 'https://www.go2andaman.com/wp-content/uploads/2021/01/ross-island-go2andaman-port-blair1.jpeg',                                bestTime: 'October to May' },
-  { id: 8, name: 'Cellular Jail',    lat: 11.6741, lng: 92.7477, category: 'Historic', rating: 4.7, location: 'Port Blair',      description: "Colonial-era prison and symbol of India's independence struggle.",  image: 'https://images.unsplash.com/photo-1721231564051-3b44b8058a9e?q=80&w=1074&auto=format&fit=crop',                                bestTime: 'Year Round' },
+  { id: 1, name: 'Baratang Island', lat: 12.1774, lng: 92.7575, category: 'Nature', rating: 4.4, location: 'Middle Andaman', description: 'Famous for rare limestone caves and active mud volcanoes.', image: 'https://tse3.mm.bing.net/th/id/OIP.l_vLrxJC-nsI45eAyOeiHAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3', bestTime: 'November to March' },
+  { id: 2, name: 'Elephant Beach', lat: 12.0280, lng: 93.0000, category: 'Beach', rating: 4.7, location: 'Havelock Island', description: 'Crystal-clear snorkeling waters and vivid coral reefs.', image: 'https://www.andamantourism.org/wp-content/uploads/2025/02/Elephant-beach-1-800x444.jpg', bestTime: 'October to May' },
+  { id: 3, name: 'Radhanagar Beach', lat: 11.9820, lng: 92.9640, category: 'Beach', rating: 4.8, location: 'Havelock Island', description: "Ranked Asia's best beach — turquoise water and powdery white sand.", image: 'https://thumbs.dreamstime.com/b/radhanagar-beach-one-most-famous-attractions-havelock-island-andaman-nicobar-islands-radhanagar-beach-253126594.jpg', bestTime: 'October to May' },
+  { id: 4, name: 'Havelock Island', lat: 11.9600, lng: 93.0000, category: 'Island', rating: 4.9, location: 'Havelock Island', description: 'Most popular destination — world-class diving and lush forests.', image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800', bestTime: 'October to May' },
+  { id: 5, name: 'Neil Island', lat: 11.8300, lng: 93.0300, category: 'Island', rating: 4.6, location: 'Neil Island', description: 'Serene island with natural coral bridges and quiet beaches.', image: 'https://th.bing.com/th/id/R.07552f9c51f70af31487e175bb9c748b?rik=vVXUQWKcCxEV7Q&riu=http%3a%2f%2fwww.andamantourism.org%2fwp-content%2fuploads%2f2017%2f06%2fneils.jpg&ehk=pESrD8gGthu9ZWjDuijnutU8rLzFQGN6NOBPBShE4TM%3d&risl=&pid=ImgRaw&r=0', bestTime: 'November to April' },
+  { id: 6, name: 'Mount Harriet', lat: 11.7100, lng: 92.7400, category: 'Nature', rating: 4.3, location: 'South Andaman', description: 'Highest peak in South Andaman with sweeping forest panoramas.', image: 'https://images.unsplash.com/photo-1503435980610-a51f3ddfee50?w=800', bestTime: 'October to April' },
+  { id: 7, name: 'Ross Island', lat: 11.6775, lng: 92.7635, category: 'Historic', rating: 4.5, location: 'Near Port Blair', description: 'Former British HQ with crumbling colonial ruins and spotted deer.', image: 'https://www.go2andaman.com/wp-content/uploads/2021/01/ross-island-go2andaman-port-blair1.jpeg', bestTime: 'October to May' },
+  { id: 8, name: 'Cellular Jail', lat: 11.6741, lng: 92.7477, category: 'Historic', rating: 4.7, location: 'Port Blair', description: "Colonial-era prison and symbol of India's independence struggle.", image: 'https://images.unsplash.com/photo-1721231564051-3b44b8058a9e?q=80&w=1074&auto=format&fit=crop', bestTime: 'Year Round' },
 ];
 
 const MAP_CENTER = [11.9, 92.85];
-const MAP_ZOOM   = 9;
-const PIN_DELAY  = 190; // ms between each staggered pin
+const MAP_ZOOM = 9;
+const PIN_DELAY = 190; // ms between each staggered pin
 
 // ── Custom divIcon factory ─────────────────────────────────────────────────────
 function buildIcon(color, isSelected) {
@@ -121,7 +121,7 @@ function buildIcon(color, isSelected) {
       <div class="pin-core"  style="background:${color};"></div>
     </div>`,
     className: '',
-    iconSize:   [36, 36],
+    iconSize: [36, 36],
     iconAnchor: [18, 18],
   });
 }
@@ -160,8 +160,8 @@ function MapInner({ places, sorted, icons, visibleIds, selected, onPin, onMapCli
     <>
       {sorted.map(place => {
         if (!visibleIds.includes(place.id)) return null;
-        const isSel  = selected?.id === place.id;
-        const icon   = icons[`${place.id}_${isSel ? 's' : 'n'}`];
+        const isSel = selected?.id === place.id;
+        const icon = icons[`${place.id}_${isSel ? 's' : 'n'}`];
         if (!icon) return null;
         return (
           <Marker
@@ -254,7 +254,7 @@ function PlaceCard({ place, onClose }) {
 function DesktopPopup({ place, pixelPos, mapW, onClose }) {
   const W = 290;
   let left = pixelPos.x - W / 2;
-  let top  = pixelPos.y - 330;
+  let top = pixelPos.y - 330;
   if (top < 8) top = pixelPos.y + 30;
   left = Math.max(8, Math.min(left, mapW - W - 8));
   const tailAbove = top < pixelPos.y;
@@ -262,8 +262,8 @@ function DesktopPopup({ place, pixelPos, mapW, onClose }) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.87, y: tailAbove ? 6 : -6 }}
-      animate={{ opacity: 1, scale: 1,    y: 0 }}
-      exit={{    opacity: 0, scale: 0.87, y: tailAbove ? 6 : -6 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.87, y: tailAbove ? 6 : -6 }}
       transition={{ type: 'spring', stiffness: 340, damping: 26 }}
       className="absolute z-[900] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-4"
       style={{ width: W, left, top }}
@@ -293,7 +293,7 @@ function BottomSheet({ place, onClose }) {
           rounded-t-3xl shadow-2xl px-5 pt-3 pb-8 max-h-[85dvh] overflow-y-auto overscroll-contain"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
-        exit={{    y: '100%' }}
+        exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       >
         <div className="w-10 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 mx-auto mb-4" />
@@ -306,19 +306,19 @@ function BottomSheet({ place, onClose }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function TouristPlaces() {
   // ── Data state (fetched from API) ──────────────────────────────────────────
-  const [places,  setPlaces]  = useState([]);
+  const [places, setPlaces] = useState([]);
   const [apiLoading, setApiLoading] = useState(true);
 
   // ── Map interaction state ──────────────────────────────────────────────────
-  const [phase,      setPhase]      = useState(PH.LOADING);
+  const [phase, setPhase] = useState(PH.LOADING);
   const [visibleIds, setVisibleIds] = useState([]);
-  const [inBounds,   setInBounds]   = useState([]);
-  const [selected,   setSelected]   = useState(null);
-  const [pixelPos,   setPixelPos]   = useState(null);
-  const [flyTarget,  setFlyTarget]  = useState(null);
-  const [search,     setSearch]     = useState('');
-  const [showDrop,   setShowDrop]   = useState(false);
-  const [mapSize,    setMapSize]    = useState({ w: 600, h: 500 });
+  const [inBounds, setInBounds] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [pixelPos, setPixelPos] = useState(null);
+  const [flyTarget, setFlyTarget] = useState(null);
+  const [search, setSearch] = useState('');
+  const [showDrop, setShowDrop] = useState(false);
+  const [mapSize, setMapSize] = useState({ w: 600, h: 500 });
 
   const mapWrapRef = useRef(null);
 
@@ -397,10 +397,10 @@ export default function TouristPlaces() {
   }, []);
 
   // ── Handlers ───────────────────────────────────────────────────────────────
-  const handlePin      = useCallback((place, pos) => { setSelected(place); setPixelPos(pos); }, []);
+  const handlePin = useCallback((place, pos) => { setSelected(place); setPixelPos(pos); }, []);
   const handleMapClick = useCallback(() => { setSelected(null); setPixelPos(null); }, []);
-  const handleClose    = useCallback(() => { setSelected(null); setPixelPos(null); }, []);
-  const handleFlyDone  = useCallback((place, pos) => { setSelected(place); setPixelPos(pos); setFlyTarget(null); }, []);
+  const handleClose = useCallback(() => { setSelected(null); setPixelPos(null); }, []);
+  const handleFlyDone = useCallback((place, pos) => { setSelected(place); setPixelPos(pos); setFlyTarget(null); }, []);
 
   // ── Search suggestions (live, using fetched places) ───────────────────────
   const suggestions = useMemo(() => {
@@ -408,8 +408,8 @@ export default function TouristPlaces() {
     const q = search.toLowerCase();
     return places.filter(p =>
       p.name.toLowerCase().includes(q) ||
-      (p.location  || '').toLowerCase().includes(q) ||
-      (p.category  || '').toLowerCase().includes(q)
+      (p.location || '').toLowerCase().includes(q) ||
+      (p.category || '').toLowerCase().includes(q)
     );
   }, [search, places]);
 
@@ -427,17 +427,18 @@ export default function TouristPlaces() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6"
+          className="text-center mb-8"
         >
-          <span className="inline-block px-4 py-1.5 bg-teal-100 dark:bg-teal-900/30
-            text-teal-600 dark:text-teal-400 rounded-full text-sm font-bold tracking-wide mb-3">
-            EXPLORE THE ISLANDS
-          </span>
-          <h1 className="text-3xl md:text-5xl font-black text-gray-900 dark:text-white">
-            Tourist <span className="gradient-text">Places</span>
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm md:text-base">
-            {apiLoading ? 'Loading places…' : `${places.length} iconic spots · tap any pin to explore`}
+          <div className="flex items-center justify-center gap-3.5 sm:gap-5 mb-4 flex-wrap">
+            <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 md:w-[5.25rem] md:h-[5.25rem] rounded-2xl md:rounded-3xl bg-gradient-to-br from-teal-500 to-cyan-500 text-white shadow-lg shadow-teal-500/30 shrink-0">
+              <FaMapMarkedAlt className="text-3xl sm:text-4xl md:text-5xl" />
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black text-gray-900 dark:text-white">
+              Explore the <span className="gradient-text">Islands</span>
+            </h1>
+          </div>
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            {apiLoading ? 'Loading places…' : `From quiet turquoise lagoons to centuries-old ruins. explore ${places.length} spots on the map with a single tap.`}
           </p>
         </motion.div>
 
@@ -480,8 +481,8 @@ export default function TouristPlaces() {
             {showDrop && suggestions.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0,  scale: 1    }}
-                exit={{    opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
                 transition={{ duration: 0.14 }}
                 className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-gray-800
                   rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden"
@@ -586,9 +587,9 @@ export default function TouristPlaces() {
             <AnimatePresence mode="wait">
               <motion.span
                 key={apiLoading ? 'api' : phase}
-                initial={{ opacity: 0, y: 4  }}
-                animate={{ opacity: 1, y: 0  }}
-                exit={{    opacity: 0, y: -4 }}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.25 }}
                 className="px-3 py-1.5 bg-black/55 backdrop-blur-sm rounded-full
                   text-white text-xs font-medium inline-block"

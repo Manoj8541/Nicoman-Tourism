@@ -608,5 +608,316 @@ VALUES (
 ON CONFLICT DO NOTHING;
 
 -- ==============================================================================
+--  NICOMAN TOURISM — VEHICLE & SCOOTER RENTALS (SELF-CONTAINED SUPABASE SCRIPT)
+-- ==============================================================================
+
+-- ── 1. Enable Required Extensions ──────────────────────────────────────────────
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- ── 2. Create Reusable Functions (Updated-At & Admin Security Check) ───────────
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION public.is_admin(user_uid UUID)
+RETURNS BOOLEAN AS $$
+BEGIN
+  IF user_uid IS NULL THEN
+    RETURN FALSE;
+  END IF;
+  RETURN EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE user_id = user_uid
+    AND role IN ('admin', 'superadmin', 'demo_admin')
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
+
+-- ── 3. Rental Stations & Fleet Hubs Catalog Table ─────────────────────────────
+CREATE TABLE IF NOT EXISTS public.rental_stations (
+  id TEXT PRIMARY KEY,
+  island TEXT NOT NULL CHECK (island IN ('Port Blair', 'Havelock Island', 'Neil Island', 'Baratang', 'Diglipur')),
+  name TEXT NOT NULL,
+  landmark TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  google_maps_url TEXT NOT NULL,
+  deposit_amount NUMERIC(10,2) NOT NULL DEFAULT 1000.00,
+  operating_hours TEXT NOT NULL DEFAULT '07:00 AM - 08:00 PM',
+  return_locations TEXT[] NOT NULL DEFAULT ARRAY['Same Hub'],
+  conditions TEXT NOT NULL,
+  vehicle_types TEXT[] NOT NULL DEFAULT ARRAY['scooty', 'bike'],
+  fleet JSONB NOT NULL DEFAULT '[]'::jsonb,
+  closed_dates DATE[] DEFAULT ARRAY[]::DATE[],
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ── 4. Rental Bookings Table (Cascades on User Permanent Account Deletion) ─────
+CREATE TABLE IF NOT EXISTS public.rental_bookings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_ref TEXT UNIQUE NOT NULL,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  station_id TEXT NOT NULL REFERENCES public.rental_stations(id) ON DELETE CASCADE,
+  station_name TEXT NOT NULL,
+  island TEXT NOT NULL,
+  landmark TEXT,
+  phone TEXT,
+  pickup_hub TEXT NOT NULL,
+  return_hub TEXT NOT NULL,
+  pickup_date DATE NOT NULL,
+  return_date DATE NOT NULL,
+  total_days INTEGER NOT NULL DEFAULT 1,
+  vehicles INTEGER NOT NULL DEFAULT 1,
+  vehicle_name TEXT NOT NULL,
+  items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  driver_name TEXT NOT NULL,
+  driver_email TEXT NOT NULL,
+  driver_phone TEXT,
+  dl_number TEXT NOT NULL DEFAULT 'DL-VERIFIED',
+  deposit_amount NUMERIC(10,2) NOT NULL DEFAULT 1000.00,
+  total_amount NUMERIC(10,2) NOT NULL,
+  status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('pending', 'confirmed', 'completed', 'cancelled', 'cancelled_maintenance', 'confirmed_upgraded', 'partial_refund_maintenance')),
+  maintenance_reason TEXT,
+  refund_status TEXT DEFAULT 'none' CHECK (refund_status IN ('none', 'pending', 'refunded', 'full_refund_100pct')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ── 5. Automated Triggers for updated_at ───────────────────────────────────────
+DROP TRIGGER IF EXISTS tr_rental_stations_updated_at ON public.rental_stations;
+CREATE TRIGGER tr_rental_stations_updated_at
+  BEFORE UPDATE ON public.rental_stations
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS tr_rental_bookings_updated_at ON public.rental_bookings;
+CREATE TRIGGER tr_rental_bookings_updated_at
+  BEFORE UPDATE ON public.rental_bookings
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ── 6. Row Level Security (RLS) Policies ──────────────────────────────────────
+ALTER TABLE public.rental_stations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rental_bookings ENABLE ROW LEVEL SECURITY;
+
+-- 6.1 Rental Stations Policies
+DROP POLICY IF EXISTS "Public read active rental stations" ON public.rental_stations;
+CREATE POLICY "Public read active rental stations" ON public.rental_stations
+  FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Admins manage rental stations" ON public.rental_stations;
+CREATE POLICY "Admins manage rental stations" ON public.rental_stations
+  FOR ALL USING (public.is_admin(auth.uid()));
+
+-- 6.2 Rental Bookings Policies
+DROP POLICY IF EXISTS "Users view own rental bookings" ON public.rental_bookings;
+CREATE POLICY "Users view own rental bookings" ON public.rental_bookings
+  FOR SELECT USING (
+    auth.uid() = user_id 
+    OR (driver_email IS NOT NULL AND auth.jwt() ->> 'email' = driver_email) 
+    OR public.is_admin(auth.uid())
+  );
+
+DROP POLICY IF EXISTS "Anyone can insert rental bookings" ON public.rental_bookings;
+CREATE POLICY "Anyone can insert rental bookings" ON public.rental_bookings
+  FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Users update own rental bookings" ON public.rental_bookings;
+CREATE POLICY "Users update own rental bookings" ON public.rental_bookings
+  FOR UPDATE USING (
+    auth.uid() = user_id 
+    OR (driver_email IS NOT NULL AND auth.jwt() ->> 'email' = driver_email) 
+    OR public.is_admin(auth.uid())
+  );
+
+DROP POLICY IF EXISTS "Admins manage rental bookings" ON public.rental_bookings;
+CREATE POLICY "Admins manage rental bookings" ON public.rental_bookings
+  FOR ALL USING (public.is_admin(auth.uid()));
+
+-- ── 7. Seed Production Rental Stations & Multi-Model Fleets ────────────────────
+INSERT INTO public.rental_stations (
+  id, island, name, landmark, phone, google_maps_url, deposit_amount, operating_hours,
+  return_locations, conditions, vehicle_types, fleet, closed_dates, is_active
+) VALUES
+(
+  'stn-havelock-jetty',
+  'Havelock Island',
+  'Havelock Jetty Main Hub',
+  'Counter #3, Govind Nagar Jetty Exit, Opp. Police Helpdesk',
+  '+91 94742 82001',
+  'https://maps.google.com/?q=Havelock+Island+Jetty',
+  1000.00,
+  '07:00 AM - 08:00 PM',
+  ARRAY['Same Hub', 'Havelock Radhanagar Counter', 'Govind Nagar Market Desk'],
+  '• **Valid Driving License Required**: Original physical license or DigiLocker digital copy verified at pickup.
+• **Free Sanitized Helmets**: 2 ISI-certified helmets provided free.
+• **Island Boundary Restriction**: Vehicles cannot be transported across ferries between islands; must be returned within Havelock Island.
+• **Security Deposit**: ₹1,000 refundable upon vehicle return and inspection.
+• **Fuel Policy**: Returned with same fuel level as picked up (initial reserve fuel provided free).',
+  ARRAY['scooty', 'bike', 'car'],
+  '[
+    {"model_id": "activa-6g", "name": "Honda Activa 6G", "category": "scooty", "cc": "109.5 cc", "fuel": "Petrol", "mileage": "50 km/l", "transmission": "Automatic", "price_per_day": 500, "total_stock": 12, "under_maintenance": 0},
+    {"model_id": "jupiter-125", "name": "TVS Jupiter 125", "category": "scooty", "cc": "124.8 cc", "fuel": "Petrol", "mileage": "48 km/l", "transmission": "Automatic", "price_per_day": 550, "total_stock": 8, "under_maintenance": 0},
+    {"model_id": "classic-350", "name": "Royal Enfield Classic 350", "category": "bike", "cc": "349 cc", "fuel": "Petrol", "mileage": "35 km/l", "transmission": "Manual", "price_per_day": 1200, "total_stock": 5, "under_maintenance": 0},
+    {"model_id": "himalayan-450", "name": "Royal Enfield Himalayan 450", "category": "bike", "cc": "452 cc", "fuel": "Petrol", "mileage": "30 km/l", "transmission": "Manual", "price_per_day": 1600, "total_stock": 4, "under_maintenance": 0},
+    {"model_id": "thar-4x4", "name": "Mahindra Thar 4x4", "category": "car", "cc": "2184 cc", "fuel": "Diesel", "mileage": "12 km/l", "transmission": "Manual", "price_per_day": 3800, "total_stock": 3, "under_maintenance": 0}
+  ]'::jsonb,
+  ARRAY[]::DATE[],
+  true
+),
+(
+  'stn-havelock-radhanagar',
+  'Havelock Island',
+  'Havelock Radhanagar Counter',
+  'Beach Parking Bay 4, Near Eco-Tourism Center, Radhanagar Beach',
+  '+91 94742 82002',
+  'https://maps.google.com/?q=Radhanagar+Beach+Havelock',
+  1000.00,
+  '08:00 AM - 07:30 PM',
+  ARRAY['Same Hub', 'Havelock Jetty Main Hub'],
+  '• **Valid Driving License Required**: Verified at counter prior to key handover.
+• **Sunset Grace Window**: 30-minute grace return accepted during sunset departure rush.
+• **Island Boundary Restriction**: Must remain on Havelock Island (Swaraj Dweep).
+• **Security Deposit**: ₹1,000 refundable on return.',
+  ARRAY['scooty', 'bike'],
+  '[
+    {"model_id": "activa-6g", "name": "Honda Activa 6G", "category": "scooty", "cc": "109.5 cc", "fuel": "Petrol", "mileage": "50 km/l", "transmission": "Automatic", "price_per_day": 500, "total_stock": 8, "under_maintenance": 0},
+    {"model_id": "jupiter-125", "name": "TVS Jupiter 125", "category": "scooty", "cc": "124.8 cc", "fuel": "Petrol", "mileage": "48 km/l", "transmission": "Automatic", "price_per_day": 550, "total_stock": 6, "under_maintenance": 0},
+    {"model_id": "hunter-350", "name": "Royal Enfield Hunter 350", "category": "bike", "cc": "349 cc", "fuel": "Petrol", "mileage": "36 km/l", "transmission": "Manual", "price_per_day": 1100, "total_stock": 4, "under_maintenance": 0}
+  ]'::jsonb,
+  ARRAY[]::DATE[],
+  true
+),
+(
+  'stn-pb-airport',
+  'Port Blair',
+  'Port Blair Airport Hub',
+  'Counter #2, Veer Savarkar Terminal Exit, Opp. Pre-Paid Taxi Desk',
+  '+91 94742 81001',
+  'https://maps.google.com/?q=Veer+Savarkar+International+Airport+Port+Blair',
+  1500.00,
+  '06:30 AM - 09:00 PM',
+  ARRAY['Same Hub', 'Haddo Wharf Hub', 'Aberdeen Bazaar Desk'],
+  '• **Valid Driving License Required**: Compulsory ID check at airport terminal.
+• **Luggage Assistance**: Free luggage cloak room facility at the hub during handoff.
+• **Helmets**: Free sanitized ISI helmets included.
+• **Deposit**: ₹1,500 refundable via UPI / Cash upon vehicle clearance.',
+  ARRAY['scooty', 'bike', 'car'],
+  '[
+    {"model_id": "activa-6g", "name": "Honda Activa 6G", "category": "scooty", "cc": "109.5 cc", "fuel": "Petrol", "mileage": "50 km/l", "transmission": "Automatic", "price_per_day": 500, "total_stock": 15, "under_maintenance": 0},
+    {"model_id": "classic-350", "name": "Royal Enfield Classic 350", "category": "bike", "cc": "349 cc", "fuel": "Petrol", "mileage": "35 km/l", "transmission": "Manual", "price_per_day": 1200, "total_stock": 6, "under_maintenance": 0},
+    {"model_id": "swift-amt", "name": "Maruti Suzuki Swift", "category": "car", "cc": "1197 cc", "fuel": "Petrol", "mileage": "22 km/l", "transmission": "Automatic", "price_per_day": 2400, "total_stock": 4, "under_maintenance": 0},
+    {"model_id": "ertiga-7str", "name": "Maruti Suzuki Ertiga (7-Seater)", "category": "car", "cc": "1462 cc", "fuel": "Petrol", "mileage": "18 km/l", "transmission": "Manual", "price_per_day": 3400, "total_stock": 3, "under_maintenance": 0}
+  ]'::jsonb,
+  ARRAY[]::DATE[],
+  true
+),
+(
+  'stn-pb-haddo',
+  'Port Blair',
+  'Port Blair Haddo Wharf Hub',
+  'Berth 3 Passenger Concourse, Inter-Island Ferry Terminal, Haddo',
+  '+91 94742 81002',
+  'https://maps.google.com/?q=Haddo+Wharf+Port+Blair',
+  1000.00,
+  '06:00 AM - 08:30 PM',
+  ARRAY['Same Hub', 'Port Blair Airport Hub', 'Aberdeen Bazaar Desk'],
+  '• **Ferry-Coordinated Pickup**: Located right outside passenger disembarkation jetty.
+• **Original Driving License required**.
+• **Security Deposit**: ₹1,000 refundable upon vehicle return.',
+  ARRAY['scooty', 'bike'],
+  '[
+    {"model_id": "activa-6g", "name": "Honda Activa 6G", "category": "scooty", "cc": "109.5 cc", "fuel": "Petrol", "mileage": "50 km/l", "transmission": "Automatic", "price_per_day": 500, "total_stock": 10, "under_maintenance": 0},
+    {"model_id": "jupiter-125", "name": "TVS Jupiter 125", "category": "scooty", "cc": "124.8 cc", "fuel": "Petrol", "mileage": "48 km/l", "transmission": "Automatic", "price_per_day": 550, "total_stock": 8, "under_maintenance": 0},
+    {"model_id": "hunter-350", "name": "Royal Enfield Hunter 350", "category": "bike", "cc": "349 cc", "fuel": "Petrol", "mileage": "36 km/l", "transmission": "Manual", "price_per_day": 1100, "total_stock": 5, "under_maintenance": 0}
+  ]'::jsonb,
+  ARRAY[]::DATE[],
+  true
+),
+(
+  'stn-neil-bharatpur',
+  'Neil Island',
+  'Neil Bharatpur Jetty Hub',
+  'Counter #1, Bharatpur Beach Entry Road, 150m from Main Ferry Pier',
+  '+91 94742 83001',
+  'https://maps.google.com/?q=Bharatpur+Beach+Neil+Island',
+  1000.00,
+  '07:00 AM - 07:30 PM',
+  ARRAY['Same Hub', 'Neil Laxmanpur Beach Counter'],
+  '• **Valid Driving License Required**: Checked prior to keys issuance.
+• **Compact Island Note**: Entire Neil Island is ~7 km tip-to-tip; electric and petrol scooties ideal.
+• **Security Deposit**: ₹1,000 refundable on return.',
+  ARRAY['scooty', 'bike', 'car'],
+  '[
+    {"model_id": "activa-6g", "name": "Honda Activa 6G", "category": "scooty", "cc": "109.5 cc", "fuel": "Petrol", "mileage": "50 km/l", "transmission": "Automatic", "price_per_day": 500, "total_stock": 14, "under_maintenance": 0},
+    {"model_id": "jupiter-125", "name": "TVS Jupiter 125", "category": "scooty", "cc": "124.8 cc", "fuel": "Petrol", "mileage": "48 km/l", "transmission": "Automatic", "price_per_day": 550, "total_stock": 8, "under_maintenance": 0},
+    {"model_id": "classic-350", "name": "Royal Enfield Classic 350", "category": "bike", "cc": "349 cc", "fuel": "Petrol", "mileage": "35 km/l", "transmission": "Manual", "price_per_day": 1200, "total_stock": 4, "under_maintenance": 0},
+    {"model_id": "thar-4x4", "name": "Mahindra Thar 4x4", "category": "car", "cc": "2184 cc", "fuel": "Diesel", "mileage": "12 km/l", "transmission": "Manual", "price_per_day": 3800, "total_stock": 2, "under_maintenance": 0}
+  ]'::jsonb,
+  ARRAY[]::DATE[],
+  true
+)
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  island = EXCLUDED.island,
+  landmark = EXCLUDED.landmark,
+  phone = EXCLUDED.phone,
+  google_maps_url = EXCLUDED.google_maps_url,
+  deposit_amount = EXCLUDED.deposit_amount,
+  operating_hours = EXCLUDED.operating_hours,
+  return_locations = EXCLUDED.return_locations,
+  conditions = EXCLUDED.conditions,
+  vehicle_types = EXCLUDED.vehicle_types,
+  fleet = EXCLUDED.fleet,
+  is_active = EXCLUDED.is_active,
+  updated_at = now();
+
+-- 1. Drop restrictive check constraints so Admin Option A & B persist cleanly
+ALTER TABLE public.rental_bookings 
+  DROP CONSTRAINT IF EXISTS rental_bookings_status_check;
+
+ALTER TABLE public.rental_bookings 
+  ADD CONSTRAINT rental_bookings_status_check 
+  CHECK (status IN ('confirmed', 'confirmed_upgraded', 'partial_refund_maintenance', 'cancelled', 'completed', 'active'));
+
+-- 2. Allow public / prospective guests to check reservation dates & quantities for live fleet count deduction
+DROP POLICY IF EXISTS "Public read rental bookings availability" ON public.rental_bookings;
+CREATE POLICY "Public read rental bookings availability" ON public.rental_bookings
+  FOR SELECT USING (true);
+
+-- 3. Ensure anyone (guest or logged-in user) can insert rental bookings
+DROP POLICY IF EXISTS "Anyone can insert rental bookings" ON public.rental_bookings;
+CREATE POLICY "Anyone can insert rental bookings" ON public.rental_bookings
+  FOR INSERT WITH CHECK (true);
+
+-- 4. Enable users to view/cancel their own bookings and Admins to manage all
+DROP POLICY IF EXISTS "Users update own rental bookings" ON public.rental_bookings;
+CREATE POLICY "Users update own rental bookings" ON public.rental_bookings
+  FOR UPDATE USING (
+    auth.uid() = user_id 
+    OR (driver_email IS NOT NULL AND auth.jwt() ->> 'email' = driver_email) 
+    OR public.is_admin(auth.uid())
+  );
+
+-- ==============================================================================
+--  HOTELS CONSTRUCTION MAINTENANCE & BLACKOUT DATES MIGRATION
+-- ==============================================================================
+ALTER TABLE public.hotels 
+  ADD COLUMN IF NOT EXISTS is_under_maintenance BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS maintenance_reason TEXT DEFAULT '',
+  ADD COLUMN IF NOT EXISTS closed_dates TEXT[] DEFAULT ARRAY[]::TEXT[];
+
+ALTER TABLE public.ship_schedule
+ADD COLUMN IF NOT EXISTS is_under_maintenance BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS maintenance_reason TEXT DEFAULT '',
+ADD COLUMN IF NOT EXISTS closed_dates TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE public.rental_stations
+ALTER COLUMN closed_dates TYPE TEXT[] USING closed_dates::TEXT[];
+
+-- ==============================================================================
 --  Your database is fully provisioned with tables, RLS, triggers & seed data.
 -- ==============================================================================

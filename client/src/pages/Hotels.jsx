@@ -1,10 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaStar, FaMapMarkerAlt, FaRupeeSign, FaCheck } from 'react-icons/fa';
+import { FaStar, FaMapMarkerAlt, FaRupeeSign, FaCheck, FaHotel, FaWrench, FaExclamationTriangle, FaBan } from 'react-icons/fa';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { SkeletonGrid } from '../components/SkeletonCard';
+
+const formatIndianDate = (iso) => {
+  const parts = String(iso || '').trim().split('-');
+  return parts.length === 3 && parts[0].length === 4 ? `${parts[2]}-${parts[1]}-${parts[0]}` : iso;
+};
+
+const formatIndianBlackoutEntry = (cd) => {
+  const str = String(cd || '').trim();
+  if (str.includes(':') || str.includes(' to ') || str.includes('→')) {
+    const [s, e] = str.split(/[:→]|\s+to\s+/).map(p => p.trim());
+    return `${formatIndianDate(s)} to ${formatIndianDate(e)}`;
+  }
+  return formatIndianDate(str);
+};
 
 // ── URL construction — never hardcoded, always from env ───────────────────────
 const BOOKING_BASE = import.meta.env.VITE_BOOKING_DEMO_URL;
@@ -94,13 +108,18 @@ const Hotels = () => {
       id: hotel.id,
       name: hotel.name,
       location: hotel.location || '',
-      price: hotel.price || 0,
+      price: hotel.price || hotel.price_per_night || 0,
     });
+    if (hotel.description) params.set('description', hotel.description);
+    if (hotel.amenities && Array.isArray(hotel.amenities)) params.set('amenities', hotel.amenities.join(', '));
     // Auto-fetch name & email & phone & userId from signed-in user
     if (profile?.full_name) params.set('guestName', profile.full_name);
-    if (user.email)         params.set('guestEmail', user.email);
-    const bookingUrl = BOOKING_BASE
-      ? `${BOOKING_BASE}/book?${params.toString()}`
+    if (user.email) params.set('guestEmail', user.email);
+    if (profile?.phone) params.set('guestPhone', profile.phone);
+    if (user.id) params.set('userId', user.id);
+    const base = (BOOKING_BASE || '').replace(/\/+$/, '');
+    const bookingUrl = base
+      ? `${base}/book/?${params.toString()}`
       : `/book/?${params.toString()}`;
     window.open(bookingUrl, '_blank', 'noopener,noreferrer');
   };
@@ -112,15 +131,17 @@ const Hotels = () => {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
+          className="text-center mb-10"
         >
-          <span className="inline-block px-4 py-2 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-full text-sm font-semibold mb-4">
-            ACCOMMODATION
-          </span>
-          <h1 className="text-4xl md:text-6xl font-black text-gray-900 dark:text-white mb-4">
-            Find Your <span className="gradient-text">Perfect Stay</span>
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          <div className="flex items-center justify-center gap-3.5 sm:gap-5 mb-4 flex-wrap">
+            <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 md:w-[5.25rem] md:h-[5.25rem] rounded-2xl md:rounded-3xl bg-gradient-to-br from-teal-500 to-cyan-500 text-white shadow-lg shadow-teal-500/30 shrink-0">
+              <FaHotel className="text-3xl sm:text-4xl md:text-5xl" />
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black text-gray-900 dark:text-white">
+              Find Your <span className="gradient-text">Perfect Stay</span>
+            </h1>
+          </div>
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
             From beachfront resorts to budget-friendly hotels, find the perfect accommodation for your island adventure
           </p>
         </motion.div>
@@ -135,8 +156,6 @@ const Hotels = () => {
           {/* Glassmorphism card wrapping the search bar */}
           <div className="relative z-30 max-w-3xl mx-auto bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/60 dark:border-gray-700/60 p-2 flex flex-col sm:flex-row gap-2">
 
-            {/* Teal gradient left accent bar */}
-            <div className="absolute left-0 top-4 bottom-4 w-1 rounded-full bg-gradient-to-b from-teal-400 to-cyan-500 hidden sm:block" />
 
             {/* Search input */}
             <div className="relative flex-1 sm:pl-3">
@@ -210,11 +229,10 @@ const Hotels = () => {
                             setFilter(cat);
                             setCatDropdownOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                            isSelected
-                              ? 'bg-teal-500 text-white shadow-md shadow-teal-500/20'
-                              : 'text-gray-700 dark:text-gray-200 hover:bg-teal-50 dark:hover:bg-gray-700/60 hover:text-teal-600 dark:hover:text-teal-400'
-                          }`}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isSelected
+                            ? 'bg-teal-500 text-white shadow-md shadow-teal-500/20'
+                            : 'text-gray-700 dark:text-gray-200 hover:bg-teal-50 dark:hover:bg-gray-700/60 hover:text-teal-600 dark:hover:text-teal-400'
+                            }`}
                           role="option"
                           aria-selected={isSelected}
                         >
@@ -230,7 +248,7 @@ const Hotels = () => {
 
             {/* Search button */}
             <button
-              onClick={() => {}}
+              onClick={() => { }}
               className="sm:self-center px-6 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-white text-sm font-bold shadow-lg shadow-teal-500/30 hover:shadow-teal-500/50 hover:scale-105 active:scale-95 transition-all duration-200 whitespace-nowrap"
             >
               Search
@@ -244,11 +262,10 @@ const Hotels = () => {
               animate={{ opacity: 1, y: 0 }}
               className="flex justify-center mt-4"
             >
-              <span className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium shadow-sm border ${
-                filteredHotels.length === 0
-                  ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400'
-                  : 'bg-teal-50 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300'
-              }`}>
+              <span className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium shadow-sm border ${filteredHotels.length === 0
+                ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400'
+                : 'bg-teal-50 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300'
+                }`}>
                 <span className={`w-2 h-2 rounded-full ${filteredHotels.length === 0 ? 'bg-red-400' : 'bg-teal-400'}`} />
                 {filteredHotels.length === 0
                   ? 'No hotels match your search'
@@ -293,16 +310,20 @@ const Hotels = () => {
                       </div>
                     </div>
 
-                    {/* Category Badge */}
-                    <div className="absolute top-4 left-4">
-                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${
-                        hotel.category === 'Ultra Luxury' ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white' :
+                    {/* Category Badge & Maintenance Badge */}
+                    <div className="absolute top-4 left-4 flex items-center gap-1.5 flex-wrap">
+                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${hotel.category === 'Ultra Luxury' ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white' :
                         hotel.category === 'Luxury' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' :
-                        hotel.category === 'Premium' ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white' :
-                        'bg-gray-200 text-gray-700'
-                      }`}>
+                          hotel.category === 'Premium' ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white' :
+                            'bg-gray-200 text-gray-700'
+                        }`}>
                         {hotel.category}
                       </span>
+                      {hotel.is_under_maintenance && (
+                        <span className="px-2.5 py-1 rounded-full text-xs font-black bg-amber-500 text-white shadow-md flex items-center gap-1 uppercase">
+                          <FaWrench size={10} /> Under Renovation
+                        </span>
+                      )}
                     </div>
 
                     {/* Rating */}
@@ -331,7 +352,7 @@ const Hotels = () => {
                     </div>
 
                     {/* Amenities */}
-                    <div className="flex flex-wrap gap-2 mb-6">
+                    <div className="flex flex-wrap gap-2 mb-4">
                       {hotel.amenities.slice(0, 4).map((amenity, idx) => (
                         <span
                           key={idx}
@@ -342,25 +363,34 @@ const Hotels = () => {
                       ))}
                     </div>
 
-                    {/* Check Availability button — auth-gated, opens demo booking site in new tab */}
+                    {!hotel.is_under_maintenance && Array.isArray(hotel.closed_dates) && hotel.closed_dates.length > 0 && (
+                      <div className="mb-4 px-3 py-1.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 text-xs text-rose-700 dark:text-rose-300 font-medium flex items-center gap-1.5">
+                        <FaBan size={10} className="shrink-0" />
+                        <span className="truncate">
+                          Blackout dates: {hotel.closed_dates.map(formatIndianBlackoutEntry).join(', ')}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Check Availability button — auth-gated & maintenance-aware */}
                     <button
                       id={`hotel-book-${hotel.id}`}
-                      onClick={() => handleCheckAvailability(hotel)}
-                      className="mt-auto btn-primary w-full inline-flex items-center justify-center gap-2 text-base"
+                      onClick={() => !hotel.is_under_maintenance && handleCheckAvailability(hotel)}
+                      disabled={Boolean(hotel.is_under_maintenance)}
+                      className={`mt-auto w-full inline-flex items-center justify-center gap-2 text-base ${hotel.is_under_maintenance
+                          ? 'py-3 px-4 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-bold opacity-75 cursor-not-allowed'
+                          : 'btn-primary'
+                        }`}
                     >
-                      {user ? (
+                      {hotel.is_under_maintenance ? (
                         <>
-                          Check Availability &amp; Book
-                          {/* External link SVG — no emoji */}
-                          <svg className="w-3.5 h-3.5 opacity-80 flex-shrink-0" fill="none"
-                            stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round"
-                              d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6m0 0v6m0-6L10 14" />
-                          </svg>
+                          <FaWrench size={14} className="text-amber-500" />
+                          <span>Under Renovation / Closed</span>
                         </>
+                      ) : user ? (
+                        <span>Check Availability &amp; Book</span>
                       ) : (
                         <>
-                          {/* Lock SVG — no emoji */}
                           <svg className="w-4 h-4 flex-shrink-0" fill="none"
                             stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />

@@ -1,13 +1,4 @@
 // client/src/components/ChatBot.jsx
-// ─── Intelligent Island Assistant with Live RAG, Continuity & Entity Resolution ──
-// • Zero paid external APIs — 100% self-hosted, deterministic, offline-resilient
-// • Live Supabase synchronization with automatic server/in-memory fallback
-// • Distinctive token entity matching (eliminates stopword false positives)
-// • Price-aware hotel sorting (budget vs luxury)
-// • Comprehensive mainland ship routes & inter-island ferry schedules with fares
-// • Turn-by-turn conversational continuity (remembers active island/hotel/route context)
-// • Interactive markdown link rendering (React Router SPA navigation + external links)
-// • Security shield against prompt injection, DB leaks, and administrative snooping
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
@@ -857,10 +848,10 @@ const ChatBot = () => {
   });
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [modelReady, setModelReady] = useState(false);
+  const [modelReady, setModelReady] = useState(true);
   const [modelLoading, setModelLoading] = useState(false);
   const messagesEndRef = useRef(null);
-  const modelStarted = useRef(false);
+  const modelStarted = useRef(true);
 
   // Hide ChatBot on Profile, Admin Dashboard, and Auth pages
   const isHiddenPage = ['/profile', '/admin', '/auth', '/reset-password'].some(
@@ -885,24 +876,6 @@ const ChatBot = () => {
     return () => window.removeEventListener('open-chatbot', handleOpenChat);
   }, []);
 
-  // Load the intent model when the chat window is first opened
-  useEffect(() => {
-    if (isOpen && !modelStarted.current) {
-      modelStarted.current = true;
-      setModelLoading(true);
-      loadIntentPipeline()
-        .then(() => {
-          setModelReady(true);
-          setModelLoading(false);
-        })
-        .catch(() => {
-          setModelReady(false);
-          setModelLoading(false);
-          console.warn('[ChatBot] Intent model failed to load, using keyword fallback.');
-        });
-    }
-  }, [isOpen]);
-
   const handleNavigate = useCallback((url) => {
     if (!url) return;
     if (url.startsWith('/')) {
@@ -926,21 +899,35 @@ const ChatBot = () => {
     setIsTyping(true);
 
     try {
-      let intent = null;
-      if (modelReady) {
-        intent = await classifyIntent(trimmed);
+      // 1. Send to Backend Gemini Gateway with conversation history
+      const res = await axios.post('/api/chatbot', {
+        message: trimmed,
+        history: messages.slice(-6)
+      }, { timeout: 12000 });
+
+      const botReply = res.data?.reply || res.data?.response;
+      if (botReply) {
+        appendBot(botReply);
+        return;
       }
-      const { replyText, updatedContext } = await routeQueryToResponse(trimmed, intent, chatContext);
-      if (updatedContext) {
-        setChatContext(updatedContext);
-      }
-      appendBot(replyText);
+      throw new Error('Empty gateway reply');
     } catch (err) {
-      console.warn('[ChatBot] Fallback triggered:', err);
-      const { replyText } = await routeQueryToResponse(trimmed, null, chatContext);
-      appendBot(replyText);
+      console.warn('[ChatBot] Gateway unavailable, using offline fallback:', err?.message || err);
+      try {
+        let intent = null;
+        if (modelReady) {
+          intent = await classifyIntent(trimmed);
+        }
+        const { replyText, updatedContext } = await routeQueryToResponse(trimmed, intent, chatContext);
+        if (updatedContext) {
+          setChatContext(updatedContext);
+        }
+        appendBot(replyText);
+      } catch (fallbackErr) {
+        appendBot("Hello! I'm Nico, your Nicoman Tourism guide 🌴 How can I help you plan your island trip today?");
+      }
     }
-  }, [input, modelReady, appendBot, chatContext]);
+  }, [input, messages, modelReady, appendBot, chatContext]);
 
   // Only show ChatBot for authenticated users and on permitted pages
   if (!user || isHiddenPage) return null;

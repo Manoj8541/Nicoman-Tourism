@@ -1,6 +1,8 @@
 import express from 'express';
 import { supabase } from '../lib/supabase.js';
 import { requireAdmin, requireSuperAdmin, cleanupStorageImage } from '../middleware/auth.js';
+import { inMemoryRentalBookings } from './bookings.js';
+import { rentalStationsStore } from '../data/rentalStations.js';
 
 const router = express.Router();
 
@@ -94,14 +96,20 @@ router.get('/admin/ship-schedule', requireAdmin, async (req, res) => {
   res.json(data);
 });
 router.post('/admin/ship-schedule', requireAdmin, async (req, res) => {
-  const { data, error } = await supabase.from('ship_schedule').insert([req.body]).select().single();
+  const payload = { ...req.body };
+  delete payload.id;
+  delete payload.created_at;
+  const { data, error } = await supabase.from('ship_schedule').insert([payload]).select().single();
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
 router.put('/admin/ship-schedule', requireAdmin, async (req, res) => {
   const { id } = req.query;
   if (!id) return res.status(400).json({ error: 'Missing id' });
-  const { data, error } = await supabase.from('ship_schedule').update(req.body).eq('id', id).select().single();
+  const payload = { ...req.body };
+  delete payload.id;
+  delete payload.created_at;
+  const { data, error } = await supabase.from('ship_schedule').update(payload).eq('id', id).select().single();
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
@@ -113,12 +121,39 @@ router.delete('/admin/ship-schedule', requireAdmin, async (req, res) => {
   res.json({ success: true });
 });
 
+// ── Admin: Vlogs ───────────────────────────────────────────────────────────────
+router.get('/admin/vlogs', requireAdmin, async (req, res) => {
+  const { data, error } = await supabase.from('vlogs').select('*').order('id', { ascending: true });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
+router.post('/admin/vlogs', requireAdmin, async (req, res) => {
+  const { data, error } = await supabase.from('vlogs').insert([req.body]).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
+router.put('/admin/vlogs', requireAdmin, async (req, res) => {
+  const { id } = req.query;
+  if (!id) return res.status(400).json({ error: 'Missing id' });
+  const { data, error } = await supabase.from('vlogs').update(req.body).eq('id', id).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
+router.delete('/admin/vlogs', requireAdmin, async (req, res) => {
+  const { id } = req.query;
+  if (!id) return res.status(400).json({ error: 'Missing id' });
+  const { error } = await supabase.from('vlogs').delete().eq('id', id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ success: true });
+});
+
 const ALL_HOTEL_ROOMS = ['101', '102', '103', '104', '105', '106', '107', '108', '201', '202', '203', '204', '205', '206', '207', '208', '301', '302', '303', '304'];
 const ALL_FERRY_SEATS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'];
+const ALL_RENTAL_VEHICLES = ['ACT-01', 'ACT-02', 'ACT-03', 'JUP-01', 'HNT-01', 'HNT-02', 'CLS-01', 'CLS-02', 'THR-01', 'THR-02', 'SWF-01', 'ERT-01'];
 
 function extractUnitsFromRef(ref) {
   if (!ref) return [];
-  const match = ref.match(/(?:HTL|FRY)-([A-Za-z0-9\-_,]+)-ANI/i);
+  const match = ref.match(/(?:HTL|FRY|RNT)-([A-Za-z0-9\-_,]+)-ANI/i);
   if (match && match[1]) {
     return match[1].split(/[-_,]+/).filter(Boolean).map(s => s.toUpperCase());
   }
@@ -192,7 +227,12 @@ router.put('/admin/bookings', requireAdmin, async (req, res) => {
       }
     }
 
-    const updatePayload = { status };
+    const updatePayload = {
+      ...(status && { status }),
+      ...(req.body.maintenance_reason !== undefined && { maintenance_reason: req.body.maintenance_reason }),
+      ...(req.body.refund_status !== undefined && { refund_status: req.body.refund_status }),
+      updated_at: new Date().toISOString()
+    };
     if (new_unit) updatePayload.booking_ref = updatedRef;
 
     const { data, error } = await supabase
@@ -282,7 +322,12 @@ router.put('/admin/ferry-bookings', requireAdmin, async (req, res) => {
       }
     }
 
-    const updatePayload = { status };
+    const updatePayload = {
+      ...(status && { status }),
+      ...(req.body.maintenance_reason !== undefined && { maintenance_reason: req.body.maintenance_reason }),
+      ...(req.body.refund_status !== undefined && { refund_status: req.body.refund_status }),
+      updated_at: new Date().toISOString()
+    };
     if (new_unit) updatePayload.booking_ref = updatedRef;
 
     const { data, error } = await supabase
@@ -304,6 +349,176 @@ router.delete('/admin/ferry-bookings', requireAdmin, async (req, res) => {
   if (!id) return res.status(400).json({ error: 'Missing id' });
   const { error } = await supabase.from('ferry_bookings').delete().eq('id', id);
   if (error) return res.status(500).json({ error: error.message });
+  res.json({ success: true });
+});
+
+// ── Admin: Vehicle & Scooter Rentals Bookings ────────────────────────────────
+router.get('/admin/rental-bookings', requireAdmin, async (req, res) => {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('rental_bookings')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data) return res.json(data);
+    } catch (e) {
+      console.warn('[admin/rental-bookings] Supabase query note:', e.message);
+    }
+  }
+  res.json(inMemoryRentalBookings || []);
+});
+
+router.put('/admin/rental-bookings', requireAdmin, async (req, res) => {
+  const { id } = req.query;
+  if (!id) return res.status(400).json({ error: 'Missing id' });
+  const { status, new_unit, force } = req.body;
+
+  try {
+    let target = null;
+    if (supabase) {
+      const { data } = await supabase.from('rental_bookings').select('*').eq('id', id).maybeSingle();
+      target = data;
+    }
+    if (!target) {
+      target = inMemoryRentalBookings.find(b => b.id === id);
+    }
+    if (!target) return res.status(404).json({ error: 'Rental booking not found' });
+
+    let updatedRef = target.booking_ref;
+    if (status === 'confirmed' && new_unit) {
+      const randHex = Math.random().toString(36).substring(2, 7).toUpperCase();
+      updatedRef = `RNT-${new_unit.toUpperCase()}-ANI${randHex}`;
+    }
+
+    const updatePayload = {
+      ...(status && { status }),
+      ...(req.body.maintenance_reason !== undefined && { maintenance_reason: req.body.maintenance_reason }),
+      ...(req.body.refund_status !== undefined && { refund_status: req.body.refund_status }),
+      updated_at: new Date().toISOString()
+    };
+    if (new_unit) updatePayload.booking_ref = updatedRef;
+
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('rental_bookings')
+          .update(updatePayload)
+          .eq('id', id)
+          .select()
+          .single();
+        if (!error && data) return res.json(data);
+      } catch (e) {}
+    }
+
+    // In-memory fallback
+    Object.assign(target, updatePayload);
+    res.json(target);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete('/admin/rental-bookings', requireAdmin, async (req, res) => {
+  const { id } = req.query;
+  if (!id) return res.status(400).json({ error: 'Missing id' });
+  if (supabase) {
+    try {
+      const { error } = await supabase.from('rental_bookings').delete().eq('id', id);
+      if (!error) return res.json({ success: true });
+    } catch (e) {}
+  }
+  const idx = inMemoryRentalBookings.findIndex(b => b.id === id);
+  if (idx !== -1) inMemoryRentalBookings.splice(idx, 1);
+  res.json({ success: true });
+});
+
+// ── Admin: Rental Stations & Fleet Maintenance ──────────────────────────────
+router.get('/admin/rental-stations', requireAdmin, async (req, res) => {
+  let stations = rentalStationsStore;
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.from('rental_stations').select('*');
+      if (!error && data && data.length > 0) stations = data;
+    } catch (e) {}
+  }
+  res.json(stations);
+});
+
+router.post('/admin/rental-stations', requireAdmin, async (req, res) => {
+  const station = req.body;
+  if (!station.name || !station.island) {
+    return res.status(400).json({ error: 'Station name and island are required' });
+  }
+
+  const id = station.id || `stn-${station.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${Date.now().toString(36)}`;
+  const payload = {
+    ...station,
+    id,
+    deposit_amount: Number(station.deposit_amount) || 1000,
+    fleet: Array.isArray(station.fleet) ? station.fleet : [],
+    return_locations: Array.isArray(station.return_locations)
+      ? station.return_locations
+      : (station.return_locations ? station.return_locations.split(',').map(s => s.trim()).filter(Boolean) : ['Same Hub']),
+    vehicle_types: Array.isArray(station.vehicle_types) ? station.vehicle_types : ['scooty', 'bike'],
+    conditions: station.conditions || '• Valid Driving License required\n• Mandatory Helmets provided free\n• Island boundary restriction applies',
+    is_active: station.is_active !== false,
+  };
+
+  if (supabase) {
+    const { data, error } = await supabase.from('rental_stations').insert([payload]).select().single();
+    if (error) return res.status(500).json({ error: error.message });
+    rentalStationsStore.unshift(data);
+    return res.json({ success: true, data });
+  }
+
+  rentalStationsStore.unshift(payload);
+  res.json({ success: true, data: payload });
+});
+
+router.put('/admin/rental-stations', requireAdmin, async (req, res) => {
+  const { id } = req.query;
+  if (!id) return res.status(400).json({ error: 'Missing station id' });
+  const updates = { ...req.body };
+  delete updates.id;
+  delete updates.created_at;
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('rental_stations')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+
+    if (error) return res.status(500).json({ error: error.message });
+    if (!data) return res.status(404).json({ error: 'Rental station not found in database.' });
+
+    const idx = rentalStationsStore.findIndex(s => s.id === id);
+    if (idx !== -1) Object.assign(rentalStationsStore[idx], data);
+    return res.json({ success: true, data });
+  }
+
+  let target = rentalStationsStore.find(s => s.id === id);
+  if (!target) {
+    target = { id, ...updates };
+    rentalStationsStore.unshift(target);
+  } else {
+    Object.assign(target, updates);
+  }
+  res.json({ success: true, data: target });
+});
+
+router.delete('/admin/rental-stations', requireAdmin, async (req, res) => {
+  const { id } = req.query;
+  if (!id) return res.status(400).json({ error: 'Missing station id' });
+
+  if (supabase) {
+    const { error } = await supabase.from('rental_stations').delete().eq('id', id);
+    if (error) return res.status(500).json({ error: error.message });
+  }
+
+  const idx = rentalStationsStore.findIndex(s => s.id === id);
+  if (idx !== -1) rentalStationsStore.splice(idx, 1);
   res.json({ success: true });
 });
 
@@ -1298,12 +1513,14 @@ router.delete('/admin/deleted-profiles/purge', requireAdmin, async (req, res) =>
     await supabase.from('feedback').delete().eq('user_id', targetUserId);
     await supabase.from('bookings').delete().eq('user_id', targetUserId);
     await supabase.from('ferry_bookings').delete().eq('user_id', targetUserId);
+    await supabase.from('rental_bookings').delete().eq('user_id', targetUserId);
 
     if (email) {
       await supabase.from('customer_queries').delete().eq('email', email);
       await supabase.from('feedback').delete().eq('email', email);
       await supabase.from('bookings').delete().eq('email', email);
       await supabase.from('ferry_bookings').delete().eq('email', email);
+      await supabase.from('rental_bookings').delete().eq('driver_email', email);
     }
 
     // 4. Delete from auth.users (if still exists)

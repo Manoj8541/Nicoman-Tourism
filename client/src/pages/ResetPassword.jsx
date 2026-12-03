@@ -165,7 +165,7 @@ const ResetPassword = () => {
       toast.error(typeof error === 'string' ? error : error?.message || 'Failed to update password');
     } else {
       setSuccess(true);
-      toast.success('Password updated successfully! 🔒');
+      toast.success('Password updated successfully!');
       // Revoke recovery session immediately so link cannot be re-used
       await signOut();
       setIsValidSession(false);
@@ -360,7 +360,7 @@ const ResetPassword = () => {
             onClick={handleCancelAndSignOut}
             className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium"
           >
-            ← Cancel & Sign Out
+            Cancel & Sign Out
           </button>
         </motion.p>
       </div>

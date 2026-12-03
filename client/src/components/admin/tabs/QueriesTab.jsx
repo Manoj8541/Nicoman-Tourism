@@ -304,7 +304,7 @@ export default function QueriesTab() {
                     <div className="mt-2 pl-3 border-l-2 border-teal-400 dark:border-teal-600 bg-teal-50/40 dark:bg-teal-950/20 py-1.5 px-2 rounded-r-xl space-y-0.5">
                       <div className="flex items-center gap-2 text-[11px] font-bold">
                         <span className="text-teal-700 dark:text-teal-300">
-                          {lastMsg.sender_type === 'admin' ? '🛡️ Admin Reply' : '💬 Customer Follow-up'}
+                          {lastMsg.sender_type === 'admin' ? 'Admin Reply' : 'Customer Follow-up'}
                         </span>
                         <span className="text-[10px] font-normal text-gray-400">
                           ({totalReplies} message{totalReplies > 1 ? 's' : ''} in thread)

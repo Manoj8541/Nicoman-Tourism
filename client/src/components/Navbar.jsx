@@ -30,6 +30,8 @@ const NavBar = () => {
     { to: '/tourist-places', label: 'Places' },
     { to: '/hotels', label: 'Hotels' },
     { to: '/ferries', label: 'Ferries' },
+    { to: '/rentals', label: 'Rentals' },
+    { to: '/vlogs', label: 'Vlogs' },
     { to: '/feedback', label: 'Feedback' },
     { to: '/contact', label: 'Contact' },
   ];
