@@ -32,6 +32,8 @@ flowchart TD
         ResendInbound["Resend Inbound Email Webhook"]
         ResendOutbound["Resend SMTP / REST API"]
         Turnstile["Cloudflare Turnstile Siteverify"]
+        Gemini["Google Gemini Flash API Gateway"]
+        YouTube["YouTube Data API v3"]
     end
 
     ClientApp -- "1. Direct Read Queries (Anon Key)" --> RLS
@@ -42,10 +44,12 @@ flowchart TD
     API -- "4. Service-Role Operations" --> Tables
     API -- "5. Object Storage Maintenance" --> Storage
     API -- "6. Send Transactional Mails" --> ResendOutbound
+    API -- "7. RAG Chat & Vlog Feeds" --> Gemini
+    API --> YouTube
 
-    ResendInbound -- "7. Inbound Query Webhook" --> SvixAuth
+    ResendInbound -- "8. Inbound Query Webhook" --> SvixAuth
     SvixAuth --> API
-    API -- "8. Verify Turnstile Token" --> Turnstile
+    API -- "9. Verify Turnstile Token" --> Turnstile
 ```
 
 ---
@@ -56,11 +60,14 @@ flowchart TD
 The database schema partitions domain models into independent, strongly-typed tables:
 
 * `profiles`: Extends `auth.users` with identity metadata, custom display names, verified phone numbers, avatar storage paths, and authorization roles (`user`, `admin`, `superadmin`, `demo_admin`).
-* `hotels`: Catalog of lodging properties including geographical coordinates, star ratings, amenities arrays, and seasonal room price baselines.
+* `hotels`: Catalog of lodging properties including geographical coordinates, star ratings, amenities arrays, operational maintenance flags (`is_under_maintenance`), holiday blackout ranges (`closed_dates`), and seasonal room price baselines.
 * `tourist_places`: Island attraction directory categorized by geography, activity type, and best visiting seasons with rich media links.
-* `ship_schedule`: Inter-island ferry timetable defining routes, vessel identities, departure timestamps, transit durations, class capacities, and tariffs.
+* `ship_schedule`: Inter-island and mainland ferry timetable defining routes, vessel identities, operating weekdays, departure timestamps, transit durations, dry-dock maintenance flags, `closed_dates` blackout periods, and fares.
+* `rental_stations`: Island mobility hubs (Port Blair, Havelock, Neil, Diglipur) storing physical counter landmarks, return hub arrays, refundable security deposits, active status flags, blackout dates, and JSONB multi-model fleet specifications (`model_id`, displacement, fuel, mileage, transmission, daily rate, `total_stock`, `under_maintenance`).
 * `bookings`: Hotel reservation records storing guest identity links, check-in/out timestamps, selected room allocations, total amounts, and fulfillment states.
 * `ferry_bookings`: Vessel passenger reservations holding route metadata, allocated seat identifiers, departure dates, and passenger manifests.
+* `rental_bookings`: Multi-model vehicle rental reservations capturing station/return hub routing, pickup/return windows, itemized fleet quantities (`items` JSONB), mandatory Driving License identifiers, and incident/refund statuses (`confirmed_upgraded`, `partial_refund_maintenance`, `cancelled_maintenance`).
+* `vlogs`: Admin-curated island travel videos augmenting live YouTube Data API v3 results.
 * `feedback`: User-submitted reviews and ratings, annotated with on-device machine-classified sentiment tags (`positive`, `neutral`, `negative`).
 * `customer_queries`: Support requests submitted through contact channels or inbound emails, tracked via deterministic alphanumeric thread tokens.
 * `query_messages`: Individual conversational replies within a support query thread, recording sender classification (`customer` vs. `admin`) and Resend email message IDs.
@@ -72,7 +79,7 @@ The database schema partitions domain models into independent, strongly-typed ta
 ### 2.2 Row Level Security (RLS) Strategy
 Authorization is enforced inside the PostgreSQL kernel rather than application code:
 
-* **Public Catalogs (`hotels`, `tourist_places`, `ship_schedule`, `alerts`):** Configured with unrestricted `SELECT` policies for public access. `INSERT`, `UPDATE`, and `DELETE` policies require `auth.role() = 'authenticated'` combined with a role validation check:
+* **Public Catalogs (`hotels`, `tourist_places`, `ship_schedule`, `rental_stations`, `vlogs`, `alerts`):** Configured with unrestricted `SELECT` policies for public access. `INSERT`, `UPDATE`, and `DELETE` policies require `auth.role() = 'authenticated'` combined with a role validation check:
   ```sql
   EXISTS (
     SELECT 1 FROM profiles 
@@ -80,7 +87,7 @@ Authorization is enforced inside the PostgreSQL kernel rather than application c
     AND role IN ('admin', 'superadmin')
   )
   ```
-* **User Data Isolation (`bookings`, `ferry_bookings`, `customer_queries`):** Scoped by tenant identity:
+* **User Data Isolation (`bookings`, `ferry_bookings`, `rental_bookings`, `customer_queries`):** Scoped by tenant identity:
   ```sql
   auth.uid() = user_id
   ```
@@ -90,11 +97,11 @@ Authorization is enforced inside the PostgreSQL kernel rather than application c
 ### 2.3 Account Deletion & Cascading Archival
 To support GDPR compliance and autonomous user privacy control, account deletion operates as a non-blocking cascade:
 
-1. The client invokes `/api/user/account` with an authenticated Bearer token and Turnstile security token.
+1. The client invokes `/api/user/account` with an authenticated Bearer token, deletion reason, human challenge completion, and Cloudflare Turnstile token.
 2. The server copies the user's current row from `profiles` into `deleted_profiles`, recording the exact deletion timestamp and an automated `scheduled_purge_at` timestamp set to `now() + 30 days`.
 3. Profile storage assets (such as custom avatars) are removed from the `avatars` storage bucket.
 4. The user's record in `auth.users` is deleted via `supabase.auth.admin.deleteUser()`, invalidating all active sessions.
-5. Historical records (`bookings`, `ferry_bookings`) retain their referential integrity or transition to archived states, ensuring business metrics remain consistent while personal identifiers are scrubbed.
+5. Historical records (`bookings`, `ferry_bookings`, `rental_bookings`) retain their referential integrity or transition to archived states during the 30-day window. When permanently purged (`DELETE /api/admin/deleted-profiles/purge`), the server removes residual avatar assets and dispatches a transactional Resend confirmation email (or account restoration email upon recovery).
 
 ---
 
@@ -138,11 +145,11 @@ User reviews submitted to the `feedback` system undergo automated sentiment scor
 * **Reasoning:** Running inference on-device eliminates recurring third-party API token costs (OpenAI/Anthropic) and removes API latency from user interactions.
 * **Execution:** Model weights are loaded lazily from CDN cache on first interaction and run entirely within a Web Worker, ensuring zero main-thread UI blocking.
 
-### 4.2 Dynamic Live RAG Grounding & Fast-Failover Synchronization
-The interactive island assistant (`ChatBot.jsx`) operates as a client-side Retrieval-Augmented Generation (RAG) system grounded in real-time Supabase database catalogs:
+### 4.2 Multi-Tier Gemini AI Gateway & Offline RAG Failover
+Conversational assistance follows a resilient three-tier pipeline ensuring both grounded generative answers and zero-downtime offline operation:
 
-* **Dual-Layer Retrieval:** The assistant attempts high-speed parallel reads across `tourist_places`, `hotels`, and `ship_schedule`. If database latency exceeds 500ms or network connectivity drops, an asynchronous timeout interceptor fails over instantaneously to local in-memory knowledge bases (`FALLBACK_PLACES`, `FALLBACK_HOTELS`, `FALLBACK_FERRIES`).
-* **Zero External API Costs:** Complete question-answering, entity resolution, and route calculation execute locally without external cloud API dependencies.
+* **Tier 1 & 2 (Serverless Gemini Gateway):** Authenticated requests hit `POST /api/chatbot`, which queries live Supabase inventory via `getLiveRagContext()` and cascades across configured Gemini Flash candidates (`GEMINI_MODEL`, `gemini-3.5-flash`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview`) under strict database-grounding system boundaries that prevent hallucinated hotel names or tariffs.
+* **Tier 3 (Rule-Based & Client RAG Failover):** If external LLM quotas are exceeded, `GEMINI_API_KEY` is absent, or network latency spikes (`500 ms` timeout threshold), execution degrades automatically to deterministic rule-based formatting (`generateTier3Fallback`) on the server and the local client RAG engine (`routeQueryToResponse`) backed by in-memory knowledge catalogs (`FALLBACK_PLACES`, `FALLBACK_HOTELS`, `FALLBACK_FERRIES`).
 
 ### 4.3 Stopword-Free Distinctive Entity Matching
 Traditional keyword substring matching frequently yields false positives (e.g. matching "Taj Exotica Resort" when a user asks for "SeaShell Resort" simply because both entities contain the generic word "resort"):
@@ -183,19 +190,26 @@ The main tourism portal is designed as an authoritative informational platform, 
 
 * **Reasoning:** In production travel architectures, informational discovery systems prioritize high-throughput caching and content delivery, whereas transactional booking flows require strict serializability, inventory locking, and payment gateway compliance. Decoupling the two prevents high browsing traffic from affecting transaction pipelines.
 
-### 5.2 Deterministic Identifiers & Collision Prevention
-When a reservation is submitted:
+### 5.2 Deterministic Identifiers, Blackout & Collision Prevention
+When a reservation is initiated in the isolated checkout portal across hotels, ferries, or multi-station vehicle rentals:
 
 * A unique reference identifier is generated using the pattern:
-  `[Prefix: HTL/FRY]-[Units Allocated]-ANI[5-char Random Hex]` (e.g. `HTL-Room101-ANI8F3K2`)
-* **First-Come First-Served Lock:** Before persisting a booking record, the system queries active confirmed reservations for overlapping date ranges (`check_in < new_checkout AND check_out > new_checkin`). If a concurrent reservation claimed the selected room or ferry seat milliseconds earlier, the transaction is rejected with a conflict alert and the user is prompted to select another available unit.
+  `[Prefix: HTL/FRY/RNT]-[Units/Station-Models]-ANI[5-char Random Hex]` (e.g. `HTL-101-ANI8F3K2`, `RNT-HAVELOCK-JETTY-1ACT-ANI...`).
+* **Pre-Flight Operational Blackout & Schedule Gates:** Before unit selection completes, the client state hook evaluates `is_under_maintenance` / `is_active` flags, parses `closed_dates` (both single dates and start-to-end date ranges), and validates ferry operating weekdays (`Mon`–`Sun` / `Daily`).
+* **First-Come First-Served Live Inventory Sync:** Active availability subscriptions (Supabase Realtime channels paired with a 4-second polling fallback) and pre-payment concurrency queries reject overlapping room/seat reservations or oversold fleet model quantities (`alreadyBooked + qty > total_stock - under_maintenance`) milliseconds before persistence.
 
 ### 5.3 Administrative Re-allocation & Collision Override Protocol
 When hotel rooms or ferry seats are cancelled, their inventory immediately returns to the public pool. If an administrator subsequently attempts to reinstate or modify a cancelled booking:
 
-* **Transactional Collision Detection:** The backend (`server/routes/admin.js`) extracts allocated unit identifiers from reference tokens (`HTL-101-102-ANI...` &rarr; `[101, 102]`; `FRY-S12-ANI...` &rarr; `[S12]`) and executes an overlapping date query against active reservations.
+* **Transactional Collision Detection:** The backend extracts allocated unit identifiers from reference tokens (`HTL-101-102-ANI...` &rarr; `[101, 102]`; `FRY-S12-ANI...` &rarr; `[S12]`) and executes an overlapping date query against active reservations.
 * **HTTP 409 Conflict Interception:** If another traveler booked the same unit during the interim, the API blocks the mutation with `HTTP 409 Conflict` and returns a structured payload containing the collision details and conflicting passenger identity.
-* **Smart UI Re-allocation Modal:** The frontend catches the 409 response and presents the `BookingConflictModal`. Rather than failing silently, the modal highlights the conflicting date span and provides an automated dropdown of available units on the property or vessel, allowing the administrator to re-allocate the guest to a vacant unit in a single click without database corruption.
+* **Smart UI Re-allocation Modal:** The frontend catches the 409 response and presents the `BookingConflictModal`. Rather than failing silently, the modal highlights the conflicting date span and provides an automated dropdown of vacant units on the property or vessel, allowing the administrator to re-allocate the guest in a single click without database corruption.
+
+### 5.4 Rental Fleet Shortage & Curfew Resolution Protocol
+For multi-vehicle station bookings impacted by sudden servicing or island curfews, administrators execute structured incident resolution flows updating voucher status flags atomically:
+* **Complimentary Tier Upgrade (`confirmed_upgraded`):** Re-assigns affected vehicles to higher fleet categories at zero surcharge.
+* **Pro-Rata Partial Refund (`partial_refund_maintenance`):** Preserves confirmed unimpacted vehicles while computing pro-rata reimbursement (`(total_amount / total_vehicles) * affectedUnits`) for unavailable units.
+* **Emergency Curfew Cancellation (`cancelled` / `full_refund_100pct`):** Cancels the reservation outright with a full reimbursement marker and customer advisory note.
 
 ---
 
@@ -236,6 +250,15 @@ Island maps utilize Leaflet with OpenStreetMap cartography:
 * Precise GPS waypoints for ports, beaches, and historical landmarks are mapped to custom SVG markers.
 * Marker rendering uses a staggered phase-in transition (`45 ms`) driven by Framer Motion, preventing layout thrashing when rendering complex multi-island transit networks.
 
+### 6.4 YouTube Travel Vlog Ingestion & Domain Relevance Filtering
+To surface verified archipelago field guides without off-topic video noise:
+
+* **Strict Relevance Guard:** Incoming queries to `GET /api/vlogs` pass through whitelist/blacklist keyword classification (`isOffTopicQuery`), filtering non-Andaman search results before invoking YouTube Data API v3 (`YOUTUBE_API_KEY`).
+* **Avatar Proxying & Caching:** Channel thumbnails route through `/api/avatar-proxy` to prevent hotlink failures, while search and channel payloads are cached in memory for 2 hours with automatic fallback to curated static and PostgreSQL `vlogs` catalogs.
+
+### 6.5 Interactive Travel Advisory & Permit Matrix
+Client-side regulatory tooling evaluates user nationality (`Indian`, `Foreign`, `OCI`) against target regions (`General Andaman`, `Baratang Convoy`, `Nicobar Restricted Zone`), surfacing Restricted Area Permit (RAP) exemptions, Jarawa Reserve rules, Wildlife Protection Act (1972) coral/shell prohibitions, single-use plastic bans, and 18-hour scuba no-fly advisories without requiring server round-trips.
+
 ---
 
 ## 7. Performance & Reliability Engineering
@@ -273,14 +296,16 @@ The production build system (`build.js`) orchestrates both the primary tourist d
 
 System reliability is enforced through an automated **Vitest 2.1.9** test suite executing headless assertions across browser and serverless logic in under 15 seconds.
 
-### 8.1 Test Suites Overview (22 Tests across 6 Suites)
+### 8.1 Test Suites Overview (59 Tests across 8 Suites)
 
-1. **Conflict & Double-Booking Detection (`conflictDetection.test.js`):** Validates deterministic reference token parsing (`FRY-S12-ANI`, `HTL-101-102-ANI`), verifies that concurrent overlapping date reservations trigger `HTTP 409 Conflict`, and confirms non-overlapping allocations succeed.
-2. **DDoS Rate Limiting (`rateLimiter.test.js`):** Tests sliding-window counter tracking, verifies `HTTP 429` rejection with `Retry-After` headers, and asserts health check bypass.
-3. **On-Device AI Fallbacks (`aiModels.test.js`):** Asserts Xenova ONNX pipeline scoring and verifies that offline network or cache failures degrade gracefully without throwing unhandled exceptions.
-4. **Role-Based Guards (`RequireRole.test.jsx`):** Confirms that non-admin authenticated users receive an immediate 401 Unauthorized screen while `admin` and `superadmin` users gain immediate dashboard clearance.
-5. **Admin Shield Security (`AdminShield.test.jsx`):** Verifies 10-minute inactivity auto-lock, `localStorage` F5 refresh persistence, invalid password rejection, Supabase auth re-verification, and 1-click preview resume.
-6. **Dashboard UI Contracts (`AdminShared.test.js`):** Verifies booking date-range filters (`today`, `upcoming`, `past`), Tailwind badge color contracts, and 9-tab dashboard structure integrity.
+1. **Conflict & Double-Booking Detection (`conflictDetection.test.js` — 3 tests):** Validates deterministic reference token parsing (`FRY-S12-ANI`, `HTL-101-102-ANI`), verifies that concurrent overlapping date reservations trigger `HTTP 409 Conflict`, and confirms non-overlapping allocations succeed.
+2. **DDoS Rate Limiting (`rateLimiter.test.js` — 3 tests):** Tests sliding-window counter tracking, verifies `HTTP 429` rejection with `Retry-After` headers, and asserts health check bypass.
+3. **Gemini AI Gateway & Security (`geminiAiGateway.test.js` — 27 tests):** Verifies prompt-injection, SQL/table dump, and secret probing interception, benign travel query pass-through, live catalog grounding, secret non-disclosure, and Tier-3 failover behavior.
+4. **ChatBot RAG Engine (`chatBotEngine.test.js` — 10 tests):** Verifies markdown token parsing, stopword-free hotel entity matching, price-sorted budget recommendations, mainland maritime routes, multi-turn pronoun continuity, and offensive/exploit content blocking.
+5. **On-Device AI Fallbacks (`aiModels.test.js` — 3 tests):** Asserts Xenova ONNX pipeline scoring and verifies that offline network or cache failures degrade gracefully without throwing unhandled exceptions.
+6. **Role-Based Guards (`RequireRole.test.jsx` — 4 tests):** Confirms that non-admin authenticated users receive an immediate 401 Unauthorized screen while `admin` and `superadmin` users gain immediate dashboard clearance.
+7. **Admin Shield Security (`AdminShield.test.jsx` — 5 tests):** Verifies 10-minute inactivity auto-lock, `localStorage` F5 refresh persistence, invalid password rejection, Supabase auth re-verification, and 1-click preview resume.
+8. **Dashboard UI Contracts (`AdminShared.test.js` — 4 tests):** Verifies booking date-range filters (`today`, `upcoming`, `past`), Tailwind badge color contracts, and 8-tab consolidated dashboard structure integrity.
 
 ---
 
@@ -298,7 +323,7 @@ System reliability is enforced through an automated **Vitest 2.1.9** test suite 
 
 | Variable Name | Scope | Purpose |
 | :--- | :--- | :--- |
-| `VITE_SUPABASE_URL` | Client & Server | Public Supabase project endpoint URL |
+| `VITE_SUPABASE_URL` / `SUPABASE_URL` | Client & Server | Public Supabase project endpoint URL |
 | `VITE_SUPABASE_ANON_KEY` | Client | Public anonymous API key governed strictly by PostgreSQL RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server Only | High-privilege administrative key for serverless background mutations |
 | `VITE_TURNSTILE_SITE_KEY` | Client | Cloudflare Turnstile public site key for bot verification widgets |
@@ -306,7 +331,11 @@ System reliability is enforced through an automated **Vitest 2.1.9** test suite 
 | `VITE_GOOGLE_CLIENT_ID` | Client | Google OAuth 2.0 Web Client ID for native popup sign-in |
 | `RESEND_API_KEY` | Server Only | API authentication key for outbound email transmission |
 | `RESEND_FROM_EMAIL` | Server Only | Verified sender identity for outbound support and notification emails |
+| `RESEND_INBOUND_ADDRESS` | Server Only | Inbound support reply-to address for threaded customer correspondence |
 | `RESEND_WEBHOOK_SECRET` | Server Only | Svix shared secret for validating inbound email webhook authenticity |
+| `GEMINI_API_KEY` | Server Only | Google AI Studio key for `/api/chatbot` Gemini Flash cascade |
+| `GEMINI_MODEL` | Server (Optional) | Optional preferred Gemini model ID prepended to the failover list |
+| `YOUTUBE_API_KEY` | Server Only | YouTube Data API v3 key for live `/api/vlogs` archipelago video feeds |
 | `VITE_BOOKING_DEMO_URL` | Client (Optional) | Override base URL for external booking subsystem (defaults to `/book`) |
 
 ---

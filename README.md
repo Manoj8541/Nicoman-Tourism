@@ -13,7 +13,7 @@
 
 [![Deployment](https://img.shields.io/badge/Deployed-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://nicoman-tourism.vercel.app)
 [![Live Site](https://img.shields.io/badge/Live_Site-Visit_Portal-0CBABA?style=for-the-badge&logo=google-chrome&logoColor=white)](https://nicoman-tourism.vercel.app)
-[![Vitest](https://img.shields.io/badge/Vitest-32_Tests_Passing-3ECF8E?style=for-the-badge&logo=vitest&logoColor=white)](./SECURITY_AND_TESTING.md)
+[![Vitest](https://img.shields.io/badge/Vitest-59_Tests_Passing-3ECF8E?style=for-the-badge&logo=vitest&logoColor=white)](./SECURITY_AND_TESTING.md)
 [![Security](https://img.shields.io/badge/Security-Admin_Shield_NIST-008080?style=for-the-badge&logo=auth0&logoColor=white)](./SECURITY_AND_TESTING.md)
 [![React](https://img.shields.io/badge/React_18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
@@ -62,23 +62,28 @@ Reviewers and visitors can explore the complete management command center withou
 ### Discover
 * **Curated Destination Guides:** Detailed attraction overviews with seasonal insights and interactive coordinates across Andaman.
 * **Instant Faceted Search:** High-speed client-side filtering across accommodations and transport hubs without page reloads.
-* **On-Device AI Assistant & RAG Engine:** Intelligent conversational travel assistant grounded in live database catalogs, featuring stopword-free entity matching, budget-aware hotel sorting, step-by-step convoy transit guides, multi-turn context memory and interactive SPA navigation links.
+* **Multi-Tier Gemini AI Gateway & Offline RAG Assistant:** Backend `/api/chatbot` cascading across Gemini Flash models with live Supabase catalog grounding, Tier-3 rule-based failover, browser-side ONNX/Transformers.js fallback, stopword-free entity matching, multi-turn context memory, and interactive SPA navigation links.
+* **Verified Travel Vlogs & Field Guides:** Curated island video hub powered by `/api/vlogs` YouTube Data API v3 integration, Andaman-relevance filtering, `/api/avatar-proxy`, and 2-hour response caching with database/static fallback.
 
 ### Plan
-* **Live Ferry Schedules:** Inter-island vessel timetables, tariffs, and route maps with automated status tracking.
-* **Interactive Booking Flow:** Step-by-step room and seat reservation wizard with collision prevention and deterministic reference tokens.
+* **Live Ferry Schedules:** Inter-island vessel timetables, operating-day schedules, blackout date enforcement, tariffs, and route maps with automated status tracking.
+* **Island Vehicle & Scooter Rental Engine:** Multi-station fleet reservations (`Port Blair`, `Havelock`, `Neil`, `Diglipur`) supporting multi-model selection, pickup/return hub routing, Driving License validation, and live stock tracking.
+* **Interactive Booking Flow:** Isolated step-by-step room, seat, and vehicle reservation wizard (`booking-demo`) with real-time Supabase availability sync, collision prevention, and deterministic reference tokens.
+* **Island Travel Advisory & Permit Matrix:** Interactive permit/nationality checker (`Indian`, `Foreign`, `OCI`), Nicobar/Jarawa reserve boundaries, Wildlife Protection Act (1972) rules, plastic bans, and 18-hour scuba no-fly advisories.
 * **Visitor Review Ecosystem:** Public feedback platform with automated on-device sentiment categorization.
 
 ### Manage
-* **Fleet & Catalog Operations:** Comprehensive administrative management for vessel schedules, accommodation pricing, and attraction entries.
+* **Fleet, Rentals & Catalog Operations:** Comprehensive administrative management for vessel schedules, accommodation pricing, station fleets, blackout/maintenance windows, and attraction entries.
+* **Rental Maintenance & Incident Resolution:** Automated fleet shortage handlers supporting complimentary vehicle upgrades, pro-rata partial refunds, or 100% emergency/curfew cancellations.
 * **Two-Way Support Invoicing:** Unified customer inquiry inbox with automated outbound replies and inbound webhook thread matching.
-* **30-Day Recovery Vault:** Self-service account deletion with automated grace-period archival and one-click restoration.
+* **Account Erasure & 30-Day Recovery Vault:** Hardened self-service account deletion with transactional Resend security confirmation emails, automated 30-day archival, one-click restoration, and multi-table admin purge cascades.
 
 ### Secure & Verify
 * **Admin Shield Console Defense:** NIST SP 800-63B / PCI-DSS compliance, 10-minute inactivity auto-lock, `localStorage` F5 refresh immunity, and cross-tab synchronization via `BroadcastChannel` in `<1 ms`.
-* **Double-Booking Collision Engine:** Transactional collision detection (`HTTP 409 Conflict`) with interactive room/seat re-allocation modal for race conditions.
+* **Double-Booking Collision Engine:** Transactional collision detection (`HTTP 409 Conflict`) across hotel rooms, ferry seats, and rental fleet stock with interactive re-allocation for race conditions.
+* **Gemini AI Prompt-Injection Shield:** Input defense intercepting system-prompt extraction, SQL/credential probing, and ungrounded hotel/price hallucinations across both gateway and offline engines.
 * **In-Memory Rate Limiting:** Sliding-window anti-DDoS IP rate limiting with automated bypass for 4-day database keep-alive cron jobs.
-* **Automated Vitest Suite:** 32 headless unit & integration test cases across 7 files verifying conflict detection, role guards, ChatBot RAG engine, entity matching, and offline AI fallbacks in ~17 seconds.
+* **Automated Vitest Suite:** 59 headless unit & integration test cases across 8 files verifying conflict detection, rate limiting, role guards, Admin Shield terminal defense, ChatBot RAG engine, Gemini AI Gateway security, and offline AI fallbacks in ~13 seconds.
 
 ---
 
@@ -95,6 +100,8 @@ Reviewers and visitors can explore the complete management command center withou
 | **Terminal Protection** | Admin Shield & BroadcastChannel | ![Security](https://img.shields.io/badge/Admin_Shield-NIST_SP_800--63B-008080?style=flat-square) |
 | **Bot Security** | Cloudflare Turnstile | ![Cloudflare](https://img.shields.io/badge/Cloudflare_Turnstile-F38020?style=flat-square&logo=cloudflare&logoColor=white) |
 | **Email Platform** | Resend & Svix Webhooks | ![Resend](https://img.shields.io/badge/Resend-000000?style=flat-square&logo=resend&logoColor=white) |
+| **Conversational AI Gateway** | Google Gemini API & Tiered Fallback | ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) |
+| **Video Content Feeds** | YouTube Data API v3 | ![YouTube](https://img.shields.io/badge/YouTube_Data_API_v3-FF0000?style=flat-square&logo=youtube&logoColor=white) |
 | **Geospatial Maps** | Leaflet & OpenStreetMap | ![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white) |
 | **Client-Side AI** | ONNX Runtime Web & Transformers.js | ![Hugging Face](https://img.shields.io/badge/Transformers.js-FFD21E?style=flat-square&logo=huggingface&logoColor=black) |
 
@@ -188,7 +195,7 @@ cd ..
 # 4. Launch local development servers
 npm run dev
 
-# 5. Run full automated test suite (32 tests across 7 files)
+# 5. Run full automated test suite (59 tests across 8 files)
 npm test
 
 # 6. Verify TypeScript type contracts

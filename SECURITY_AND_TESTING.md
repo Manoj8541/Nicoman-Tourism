@@ -11,17 +11,18 @@ The Nicoman Tourism engineering suite utilizes **Vitest 2.1.9** with **JSDOM** a
 ### 1.1 Test Suite Summary & Execution Metrics
 
 ```text
- ✓ src/tests/rateLimiter.test.js (3 tests) 17ms
- ✓ src/tests/conflictDetection.test.js (3 tests) 14ms
- ✓ src/tests/AdminShared.test.js (4 tests) 16ms
- ✓ src/tests/aiModels.test.js (3 tests) 629ms
- ✓ src/tests/RequireRole.test.jsx (4 tests) 146ms
- ✓ src/tests/AdminShield.test.jsx (5 tests) 551ms
- ✓ src/tests/chatBotEngine.test.js (10 tests) 1567ms
+ ✓ src/tests/conflictDetection.test.js (3 tests) 7ms
+ ✓ src/tests/rateLimiter.test.js (3 tests) 10ms
+ ✓ src/tests/geminiAiGateway.test.js (27 tests) 52ms
+ ✓ src/tests/AdminShared.test.js (4 tests) 15ms
+ ✓ src/tests/RequireRole.test.jsx (4 tests) 149ms
+ ✓ src/tests/AdminShield.test.jsx (5 tests) 609ms
+ ✓ src/tests/chatBotEngine.test.js (10 tests) 1593ms
+ ✓ src/tests/aiModels.test.js (3 tests) 249ms
 
- Test Files  7 passed (7)
-      Tests  32 passed (32)
-   Duration  16.98s
+ Test Files  8 passed (8)
+      Tests  59 passed (59)
+   Duration  12.52s
 ```
 
 ### 1.2 Test Suite Architecture & Coverage Matrix
@@ -33,8 +34,9 @@ The Nicoman Tourism engineering suite utilizes **Vitest 2.1.9** with **JSDOM** a
 | **On-Device AI Fallbacks** | [`aiModels.test.js`](Nicoman-Tourism/client/src/tests/aiModels.test.js) | 3 | Machine Learning (`client/src/lib/aiModels.js`) | • Xenova ONNX pipeline classification (`POSITIVE`, `NEGATIVE`).<br/>• Confidence scoring thresholds and neutral categorizations.<br/>• Zero-crash offline fallback when CDN or WASM cache is blocked. |
 | **Role-Based Guards (RBAC)** | [`RequireRole.test.jsx`](Nicoman-Tourism/client/src/tests/RequireRole.test.jsx) | 4 | Router Security (`client/src/components/RequireRole.jsx`) | • Redirection to 401 Unauthorized for regular users.<br/>• Non-blocking zero-flash loading state while auth resolves.<br/>• Unrestricted access grant for authenticated `admin` and `superadmin`. |
 | **Terminal Protection** | [`AdminShield.test.jsx`](Nicoman-Tourism/client/src/tests/AdminShield.test.jsx) | 5 | NIST Security (`client/src/components/admin/AdminShield.jsx`) | • Automatic session lockdown upon 10-minute inactivity timer.<br/>• `localStorage` persistence across browser refresh (F5 immunity).<br/>• Rejection of invalid passwords during unlock attempts.<br/>• Supabase `signInWithPassword` credential re-verification.<br/>• 1-click preview resume for `demo_admin` portfolio reviewers. |
-| **Admin Shared Contracts** | [`AdminShared.test.js`](Nicoman-Tourism/client/src/tests/AdminShared.test.js) | 4 | Dashboard UI (`client/src/components/admin/AdminShared.jsx`) | • Strict date-range filtering contracts (`today`, `upcoming`, `past`).<br/>• Tailwind color contracts for booking status badges.<br/>• Integrity contract verification for all 9 dashboard tabs. |
+| **Admin Shared Contracts** | [`AdminShared.test.js`](Nicoman-Tourism/client/src/tests/AdminShared.test.js) | 4 | Dashboard UI (`client/src/components/admin/AdminShared.jsx`) | • Strict date-range filtering contracts (`today`, `upcoming`, `past`).<br/>• Tailwind color contracts for booking status badges.<br/>• Integrity contract verification for all 8 consolidated core dashboard tabs. |
 | **ChatBot RAG & Security** | [`chatBotEngine.test.js`](Nicoman-Tourism/client/src/tests/chatBotEngine.test.js) | 10 | Conversational AI (`client/src/components/ChatBot.jsx`) | • Interactive markdown link parsing (`[Ferries](/ferries)`).<br/>• Stopword-free distinctive hotel matching.<br/>• Budget hotel filtering & ascending sort.<br/>• Mainland maritime routes & tariffs.<br/>• Step-by-step convoy transit.<br/>• Authentic historical profiles.<br/>• Continuous conversational memory & pronoun resolution.<br/>• Terminal Protection guard against prompt injection & DB leaks.<br/>• Content moderation warning for explicit/abusive language. |
+| **Gemini AI Gateway** | [`geminiAiGateway.test.js`](Nicoman-Tourism/client/src/tests/geminiAiGateway.test.js) | 27 | Backend AI Gateway (`server/routes/utility.js`) | • Prompt injection, SQL/table dump, and secret/API key probe interception.<br/>• Zero false positives on legitimate travel queries.<br/>• Live RAG catalog grounding against hallucinated hotels/prices & zero secret leakage.<br/>• Tier-3 rule-based failover verification and instant ChatBot initialization (`modelReady: true`). |
 
 ---
 
@@ -184,7 +186,7 @@ The deployment leverages edge rewrites to unite two independent Single Page Appl
 Any reviewer or visitor can reproduce and verify this entire report in under 30 seconds using standard commands:
 
 ```bash
-# 1. Execute full Vitest automated suite (22 tests across 6 files)
+# 1. Execute full Vitest automated suite (59 tests across 8 files)
 npm test
 
 # 2. Run test suite in interactive watch mode

@@ -32,14 +32,13 @@ describe('AdminShared: Business Logic & Data Helpers', () => {
     expect(STATUS_BADGE['delayed']).toBeDefined();
   });
 
-  it('exports all 9 core Admin Dashboard tabs with icons and gradient colors', () => {
-    expect(BASE_TABS.length).toBe(9);
+  it('exports all 8 core Admin Dashboard tabs with icons and gradient colors', () => {
+    expect(BASE_TABS.length).toBe(8);
     const tabIds = BASE_TABS.map(t => t.id);
     expect(tabIds).toContain('hotels');
     expect(tabIds).toContain('tourist-places');
     expect(tabIds).toContain('ship-schedule');
-    expect(tabIds).toContain('bookings');
-    expect(tabIds).toContain('ferry-bookings');
+    expect(tabIds).toContain('rental-bookings');
     expect(tabIds).toContain('queries');
     expect(tabIds).toContain('feedback');
     expect(tabIds).toContain('alerts');

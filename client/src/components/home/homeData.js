@@ -1,0 +1,163 @@
+import {
+  FaHotel, FaShip, FaMapMarkedAlt, FaStar,
+  FaPlay, FaMotorcycle, FaHeadset, FaUmbrellaBeach,
+} from 'react-icons/fa';
+import { GiIsland, GiWaves } from 'react-icons/gi';
+
+export const ORBIT_FEATURES = [
+  {
+    id: 'places',
+    label: 'Places',
+    angle: -90,
+    icon: FaMapMarkedAlt,
+    path: '/tourist-places',
+    bgImage: '/place-viz.webp',
+    gradient: 'from-blue-500 to-cyan-400',
+    headline: 'Every Island Story Awaits',
+    copy: 'From serene coral shores to coastal heritage sites across Andaman & Nicobar, explore top destinations with verified timings and visitor highlights.',
+  },
+  {
+    id: 'hotels',
+    label: 'Hotels',
+    angle: -30,
+    icon: FaHotel,
+    path: '/hotels',
+    bgImage: '/hotel-viz.webp',
+    gradient: 'from-violet-500 to-pink-500',
+    headline: 'Island Stays for Every Traveler',
+    copy: 'From tranquil oceanfront cottages to comfortable town hotels across the archipelago, browse curated stays and lock your dates in seconds.',
+  },
+  {
+    id: 'ferries',
+    label: 'Ferries',
+    angle: 30,
+    icon: FaShip,
+    path: '/ferries',
+    bgImage: '/ferry-viz.webp',
+    gradient: 'from-emerald-500 to-teal-400',
+    headline: 'Sail Effortlessly Across the Isles',
+    copy: 'Check verified ferry schedules, compare deck classes island-wide and enjoy ocean crossings in just a few clicks.',
+  },
+  {
+    id: 'rentals',
+    label: 'Rentals',
+    angle: 90,
+    icon: FaMotorcycle,
+    path: '/rentals',
+    bgImage: '/rental-viz.webp',
+    gradient: 'from-amber-500 to-orange-500',
+    headline: 'Drive the Islands Pacefully',
+    copy: 'Explore scenic coastal highways across Andaman & Nicobar with instant scooter, bike and car rentals ready at convenient island hubs.',
+  },
+  {
+    id: 'vlogs',
+    label: 'Vlogs',
+    angle: 150,
+    icon: FaPlay,
+    path: '/vlogs',
+    bgImage: '/vlog-viz.webp',
+    gradient: 'from-rose-500 to-red-500',
+    headline: 'Visual Journeys Across Islands',
+    copy: 'Explore authentic island reels, local food spots and scenic trails filmed across the archipelago, save favorites to plan your route.',
+  },
+  {
+    id: 'contact',
+    label: 'Contact Us',
+    angle: 210,
+    icon: FaHeadset,
+    path: '/contact',
+    bgImage: '/contact-viz.webp',
+    gradient: 'from-cyan-500 to-blue-600',
+    headline: 'Dedicated Support for Your Trip',
+    copy: 'Need help planning multi-island schedules, stays or group bookings across Andaman & Nicobar? Get in touch with our team for support.',
+  },
+];
+
+export const HOME_STATS = [
+  {
+    number: '800+',
+    label: 'Islands',
+    icon: GiIsland,
+    iconColor: 'text-emerald-500 dark:text-emerald-400',
+    hoverBg: 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/25',
+    barColor: 'bg-emerald-500/75 group-hover:bg-emerald-500',
+  },
+  {
+    number: '50+',
+    label: 'Beaches',
+    icon: GiWaves,
+    iconColor: 'text-blue-500 dark:text-blue-400',
+    hoverBg: 'hover:bg-blue-50/70 dark:hover:bg-blue-950/25',
+    barColor: 'bg-blue-500/75 group-hover:bg-blue-500',
+  },
+  {
+    number: '80+',
+    label: 'Resorts',
+    icon: FaUmbrellaBeach,
+    iconColor: 'text-orange-500 dark:text-orange-400',
+    hoverBg: 'hover:bg-orange-50/70 dark:hover:bg-orange-950/25',
+    barColor: 'bg-orange-500/75 group-hover:bg-orange-500',
+  },
+  {
+    number: '4.3',
+    label: 'Rating',
+    icon: FaStar,
+    iconColor: 'text-amber-500 dark:text-yellow-400',
+    hoverBg: 'hover:bg-amber-50/70 dark:hover:bg-amber-950/25',
+    barColor: 'bg-amber-500/75 group-hover:bg-yellow-500',
+  },
+];
+
+export const MUST_VISIT_PLACES = [
+  {
+    name: 'Radhanagar Beach',
+    location: 'Havelock Island',
+    category: 'Beach',
+    bestTime: 'Oct – May',
+    highlight: 'Famed white-sand crescent framed by coastal forest and calm sunset waters.',
+    image: '/radhanagar_beach.jpg',
+    rating: 4.3,
+  },
+  {
+    name: 'Cellular Jail',
+    location: 'Port Blair',
+    category: 'Heritage',
+    bestTime: 'Year Round',
+    highlight: 'Historic colonial memorial known for evening light-and-sound stories.',
+    image: '/cellular.jpg',
+    rating: 4.1,
+  },
+  {
+    name: 'Elephant Beach',
+    location: 'Havelock Island',
+    category: 'Coral Reef',
+    bestTime: 'Oct – May',
+    highlight: 'Clear shallow reef bay popular for snorkeling, sea walks, and jetty boats.',
+    image: '/elephant-beach.jpg',
+    rating: 4.4,
+  },
+];
+
+export const HOME_TESTIMONIALS = [
+  {
+    name: 'Priya Sharma',
+    role: 'Travel Blogger',
+    image: '/user/user1.jpeg',
+    rating: 5,
+    text: 'Our Havelock beaches and island hopping trip was magical! This website helped us line up ferries, coastal stays, and sunset spots smoothly. Thank you, Nicoman Tourism, for an unforgettable holiday!',
+  },
+  {
+    name: 'Rahul Verma',
+    role: 'Photographer',
+    image: '/user/user2.jpeg',
+    rating: 4,
+    text: 'Port Blair to Swaraj Dweep felt effortless to navigate and photograph. Checking ferry schedules, bike rentals, and stays in one portal saved us hours. Thank you, Nicoman Tourism!',
+  },
+  {
+    name: 'Anjali Patel',
+    role: 'Adventure Seeker',
+    image: '/user/user3.jpeg',
+    rating: 5,
+    text: 'Scuba mornings, calm lagoons, and stress-free resort stays made our island trip pure joy. Planning everything cleanly on this site took away all guesswork. Thanks, Nicoman Tourism!',
+  },
+];
