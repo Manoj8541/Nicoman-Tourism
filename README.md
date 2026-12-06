@@ -1,10 +1,7 @@
 <div align="center">
 
 [![Nicoman Beach Banner](./client/public/output/beach.webp)](https://nicoman-tourism.vercel.app)
-
 ![Animated Tagline](./client/public/tagline.svg)
-
-<br/>
 </div>
 
 ---
