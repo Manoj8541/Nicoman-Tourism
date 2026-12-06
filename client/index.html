@@ -121,12 +121,13 @@
 
     .secondary-orbit-ring {
       position: absolute;
-      inset: 12px;
+      inset: 6%;
       border-radius: 50%;
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-left-color: #38bdf8;
-      border-right-color: #2dd4bf;
-      animation: rotateCounter 14s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-left-color: rgba(56, 189, 248, 0.75);
+      border-right-color: rgba(45, 212, 191, 0.75);
+      animation: rotateCounter 9s linear infinite;
+      pointer-events: none;
     }
 
     @keyframes rotateClockwise {
@@ -149,187 +150,86 @@
       }
     }
 
-    /* Cardinal Compass Points */
-    .cardinal-point {
-      position: absolute;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      color: #38bdf8;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
-    }
-
-    .cardinal-n {
-      top: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #2dd4bf;
-    }
-
-    .cardinal-s {
-      bottom: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    .cardinal-e {
-      right: -2px;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-
-    .cardinal-w {
-      left: -2px;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-
-    /* 3D Tilted Elliptical Orbit (Golden Ratio Motion) */
+    /* Concentric Clockwise Inner Orbit Ring */
     .ellipse-orbit {
       position: absolute;
-      width: 116%;
-      height: 116%;
+      inset: 12.5%;
       border-radius: 50%;
-      border: 1.5px solid transparent;
-      border-top: 1.5px solid rgba(45, 212, 191, 0.85);
-      transform: rotateX(68deg) rotateY(15deg);
-      animation: spinEllipse 4.5s linear infinite;
+      border: 1px solid rgba(45, 212, 191, 0.22);
+      border-top-color: rgba(45, 212, 191, 0.85);
+      border-bottom-color: rgba(45, 212, 191, 0.85);
+      animation: spinOrbit 5.5s linear infinite;
+      pointer-events: none;
     }
 
-    .satellite-pearl {
+    .orbit-light {
       position: absolute;
-      top: 0;
-      left: 50%;
-      width: 9px;
-      height: 9px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 12px #2dd4bf, 0 0 24px #06b6d4, 0 0 35px #ffffff;
       transform: translate(-50%, -50%);
     }
 
-    @keyframes spinEllipse {
+    .orbit-light-teal {
+      background: #ccfbf1;
+      box-shadow: 0 0 8px #2dd4bf, 0 0 18px rgba(45, 212, 191, 0.95);
+    }
+
+    .orbit-light-sky {
+      background: #bae6fd;
+      box-shadow: 0 0 8px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.85);
+    }
+
+    .orbit-pos-top {
+      top: 0;
+      left: 50%;
+    }
+
+    .orbit-pos-bottom {
+      top: 100%;
+      left: 50%;
+    }
+
+    .orbit-pos-tr {
+      top: 14.64%;
+      left: 85.36%;
+    }
+
+    .orbit-pos-bl {
+      top: 85.36%;
+      left: 14.64%;
+    }
+
+    @keyframes spinOrbit {
       0% {
-        transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg);
+        transform: rotate(0deg);
       }
 
       100% {
-        transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg);
+        transform: rotate(360deg);
       }
     }
 
-    /* ─── Inner Island Horizon Sphere ─────────────────────────────────────── */
+    /* ─── Inner Island Emblem Sphere ─────────────────────────────────────── */
     .horizon-sphere {
       position: relative;
-      width: clamp(125px, 32vw, 146px);
-      height: clamp(125px, 32vw, 146px);
+      width: 60%;
+      height: 60%;
       border-radius: 50%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, #0f3d59 0%, #061e2e 65%, #020d16 100%);
+      background: #061e2e;
       border: 2px solid rgba(45, 212, 191, 0.6);
-      box-shadow: 0 0 30px rgba(6, 182, 212, 0.35), inset 0 0 25px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 0 30px rgba(6, 182, 212, 0.35), inset 0 0 25px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Tropical Golden Sun */
-    .horizon-sun {
-      position: absolute;
-      top: 25%;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fef08a 25%, #f59e0b 80%);
-      box-shadow: 0 0 22px #f59e0b, 0 0 45px rgba(254, 240, 138, 0.6);
-      animation: sunGlow 3s ease-in-out infinite alternate;
-      z-index: 2;
-    }
-
-    @keyframes sunGlow {
-      0% {
-        transform: scale(0.92);
-        opacity: 0.9;
-      }
-
-      100% {
-        transform: scale(1.08);
-        opacity: 1;
-      }
-    }
-
-    /* Tropical Island with Swaying Palm Silhouette (Grounded in Sea) */
-    .island-silhouette {
-      position: absolute;
-      bottom: 8px;
-      width: 86px;
-      height: 56px;
-      z-index: 4;
-      filter: drop-shadow(0 2px 6px rgba(6, 182, 212, 0.4));
-    }
-
-    .palm-tree {
-      transform-origin: 43px 44px;
-      animation: palmSway 4s ease-in-out infinite alternate;
-    }
-
-    @keyframes palmSway {
-      0% {
-        transform: rotate(-3deg);
-      }
-
-      100% {
-        transform: rotate(3.5deg);
-      }
-    }
-
-    /* Undulating Multi-Layered Ocean Waves (No Gaps - Lapping Island) */
-    .wave-layer {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 200%;
-      background-repeat: repeat-x;
-    }
-
-    .wave-back {
-      height: 48px;
-      z-index: 3;
-      /* Behind the island */
-      opacity: 0.7;
-      background: radial-gradient(circle at 50% 100%, #0d9488, #0369a1);
-      clip-path: polygon(0% 36%, 15% 22%, 30% 36%, 45% 22%, 60% 36%, 75% 22%, 90% 36%, 100% 22%, 100% 100%, 0% 100%);
-      animation: waveFlowBack 3.2s linear infinite;
-    }
-
-    .wave-front {
-      height: 42px;
-      z-index: 5;
-      /* In front of the island base */
-      opacity: 0.95;
-      background: radial-gradient(circle at 50% 100%, #2dd4bf, #0284c7);
-      clip-path: polygon(0% 44%, 12% 58%, 25% 44%, 38% 58%, 50% 44%, 63% 58%, 75% 44%, 88% 58%, 100% 44%, 100% 100%, 0% 100%);
-      animation: waveFlowFront 2.2s linear infinite;
-    }
-
-    @keyframes waveFlowFront {
-      0% {
-        transform: translateX(0);
-      }
-
-      100% {
-        transform: translateX(-50%);
-      }
-    }
-
-    @keyframes waveFlowBack {
-      0% {
-        transform: translateX(-50%);
-      }
-
-      100% {
-        transform: translateX(0);
-      }
+    .horizon-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* ─── Brand Heading (Matching Homepage Navbar & Hero) ─────────────────── */
@@ -362,16 +262,6 @@
       color: #ffffff;
       font-weight: 800;
       margin-left: 6px;
-    }
-
-    .brand-subheading {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: clamp(10px, 2.5vw, 11px);
-      font-weight: 600;
-      letter-spacing: 2.8px;
-      color: #99f6e4;
-      text-transform: uppercase;
-      opacity: 0.9;
     }
 
     /* ─── Progress & Interactive Real Fact Box ────────────────────────────── */
@@ -475,43 +365,22 @@
     <!-- Centerpiece Gyroscopic Island Compass -->
     <div class="compass-wrap">
       <div class="outer-celestial-ring"></div>
-      <div class="secondary-orbit-ring"></div>
 
-      <!-- Cardinal Compass Markers -->
-      <span class="cardinal-point cardinal-n">N</span>
-      <span class="cardinal-point cardinal-s">S</span>
-      <span class="cardinal-point cardinal-e">E</span>
-      <span class="cardinal-point cardinal-w">W</span>
-
-      <!-- 3D Tilted Elliptical Golden-Ratio Orbit -->
-      <div class="ellipse-orbit">
-        <div class="satellite-pearl"></div>
+      <!-- Counter-Clockwise Orbit Ring with Opposite Light Dots -->
+      <div class="secondary-orbit-ring">
+        <div class="orbit-light orbit-light-sky orbit-pos-tr"></div>
+        <div class="orbit-light orbit-light-sky orbit-pos-bl"></div>
       </div>
 
-      <!-- Inner Island Horizon Sphere -->
+      <!-- Clockwise Inner Orbit Ring with Opposite Light Dots at Leading Edges -->
+      <div class="ellipse-orbit">
+        <div class="orbit-light orbit-light-teal orbit-pos-tr"></div>
+        <div class="orbit-light orbit-light-teal orbit-pos-bl"></div>
+      </div>
+
+      <!-- Inner Island Emblem -->
       <div class="horizon-sphere">
-        <div class="horizon-sun"></div>
-
-        <!-- Tropical Island with Swaying Palm (Grounded in Sea) -->
-        <svg class="island-silhouette" viewBox="0 0 84 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Island Landform Base submerged into sea -->
-          <path d="M4 36C18 30 34 28 50 30C64 32 74 35 80 36C70 44 24 46 4 36Z" fill="#14b8a6" />
-          <path d="M4 36C24 46 70 44 80 36L80 52L4 52Z" fill="#0d9488" />
-          <!-- Swaying Palm Group rooted in island -->
-          <g class="palm-tree">
-            <!-- Trunk -->
-            <path d="M42 38C42 30 44 22 48 16" stroke="#042f2e" stroke-width="2.6" stroke-linecap="round" />
-            <!-- Fronds -->
-            <path d="M48 16C51 12 58 12 61 15C56 17 51 18 48 16Z" fill="#2dd4bf" />
-            <path d="M48 16C50 10 54 6 58 5C54 10 51 13 48 16Z" fill="#38bdf8" />
-            <path d="M48 16C45 10 40 8 36 8C40 12 44 14 48 16Z" fill="#2dd4bf" />
-            <path d="M48 16C43 14 38 16 35 20C40 20 45 18 48 16Z" fill="#14b8a6" />
-          </g>
-        </svg>
-
-        <!-- Dynamic Multi-Layer Sine Waves -->
-        <div class="wave-layer wave-back"></div>
-        <div class="wave-layer wave-front"></div>
+        <img src="/vite.svg" alt="Nicoman Tourism" class="horizon-logo" />
       </div>
     </div>
 
@@ -520,7 +389,6 @@
       <h1 class="brand-title">
         <span class="brand-nicoman">Nicoman</span><span class="brand-tourism">Tourism</span>
       </h1>
-      <div class="brand-subheading">Your Gateway to Paradise Islands</div>
     </div>
 
     <!-- Progress Tracker & Real Island Facts -->

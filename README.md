@@ -45,15 +45,15 @@ Reviewers and visitors can explore the complete management command center withou
 
 ## Feature Showcase
 
-| Interactive Route Mapping | Admin Dashboard |
+| Multi-Island Discovery & Transit Mapping | Central Operations & Support Desk |
 | :--- | :--- |
-| ![Interactive Route Mapping](./client/public/output/places.gif) | ![Admin Dashboard](./client/public/output/admin.gif) |
-| *Real Island coordinates, category-colored pins, and live place details.* | *Fleet timetables, emergency alerts, and email ticket threads.* |
+| ![Multi-Island Discovery & Transit Mapping](./client/public/output/places.gif) | ![Central Operations & Support Desk](./client/public/output/admin.gif) |
+| *Interactive island guides, catamaran schedules, and pickup hubs unified on live maps.* | *Live fleet availability, blackout enforcement, incident resolution, and threaded support.* |
 
-| On-Device AI Sentiment Scoring | Hotel Booking |
+| Gemini AI Concierge & Grounded Search | Real-Time Checkout & QR Voucher Engine |
 | :--- | :--- |
-| ![AI Sentiment Analysis Demo](./client/public/output/sentiment.jpg) | ![Hotel Booking](./client/public/output/bookings.jpg) |
-| *Browser-side review classification via Transformers.js.*| *Browse verified stays and check availability with a clean booking flow.* |
+| ![Gemini AI Concierge & Grounded Search](./client/public/output/chatbot.jpg) | ![Real-Time Checkout & QR Voucher Engine](./client/public/output/bookings.jpg) |
+| *Real-time Gemini + offline RAG assistant grounded in live hotel, ferry, and permit data.* | *Race-condition-safe room, ferry seat, and vehicle reservation wizard with QR vouchers.* |
 
 ---
 
@@ -145,10 +145,10 @@ flowchart TD
 
 ## Interface Previews
 
-| Desktop Exploration Portal | Super Admin Dashboard |
+| Traveler Portal (Home Showcase) | Super Admin & Security Command Center |
 | :--- | :--- |
-| ![Desktop Exploration Portal](./client/public/output/home.jpg) | ![Super Admin Dashboard](./client/public/output/Super-admin.jpg) |
-| *Immersive island guides, weather alerts, and interactive schedules.* | *Same as Admin Dashboard with extra admin maintenance section.* |
+| ![Traveler Portal (Home Showcase)](./client/public/output/home.jpg) | ![Super Admin & Security Command Center](./client/public/output/Super-admin.jpg) |
+| *Orbital showcase covering luxury stays, ferries, rentals, vlogs, and direct desk access.* | *Consolidated admin modules including Vehicle Rentals, Admin Shield lock, and audits.* |
 
 ---
 

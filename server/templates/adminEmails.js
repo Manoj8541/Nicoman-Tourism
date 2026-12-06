@@ -12,99 +12,49 @@ export const escapeHtml = (str) => {
 };
 
 /**
- * HTML body for admin replies to customer contact queries.
+ * Public base URL used for hosted email artwork in `client/public/email/`.
  */
-export const buildQueryReplyEmailHtml = ({ customerName, replyText, originalMessage, replyToken }) => {
-  const safeName = escapeHtml(customerName || 'Traveler');
-  const safeReply = escapeHtml(replyText);
-  const safeOriginal = escapeHtml(originalMessage);
-  const safeToken = escapeHtml(replyToken);
+const EMAIL_PUBLIC_BASE = (
+  process.env.SITE_URL ||
+  process.env.CLIENT_URL ||
+  'https://nicoman-tourism.vercel.app'
+).replace(/\/+$/, '');
 
-  return `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
-              <div style="background: linear-gradient(135deg, #14b8a6, #06b6d4); padding: 28px 32px;">
-                <h1 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em;">Nicoman Tourism Support</h1>
-                <p style="color: rgba(255, 255, 255, 0.9); margin: 4px 0 0 0; font-size: 13px;">Reference Token: [#${safeToken}]</p>
-              </div>
-              <div style="padding: 28px 32px;">
-                <p style="color: #475569; font-size: 14px; margin: 0 0 12px 0;">Hello <strong>${safeName}</strong>,</p>
-                <p style="color: #475569; font-size: 14px; margin: 0 0 20px 0;">Our support team has replied to your query:</p>
+const GITHUB_REPO_URL = 'https://github.com/Manoj8541/Nicoman-Tourism';
 
-                <div style="background: #f0fdfa; border-left: 4px solid #14b8a6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 24px;">
-                  <p style="color: #0f172a; font-size: 15px; line-height: 1.6; margin: 0; white-space: pre-wrap;">${safeReply}</p>
-                </div>
-
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-                  <p style="color: #64748b; font-size: 12px; margin: 0 0 6px 0; font-weight: 600;">Your Original Message:</p>
-                  <p style="color: #94a3b8; font-size: 13px; margin: 0; font-style: italic; line-height: 1.5;">"${safeOriginal}"</p>
-                </div>
-
-                <div style="padding-top: 16px; border-top: 1px solid #f1f5f9; text-align: center;">
-                  <p style="color: #94a3b8; font-size: 12px; margin: 0;">
-                    💬 <strong>Need to reply?</strong> Simply reply directly to this email and your response will attach to this thread automatically.
-                  </p>
-                </div>
-              </div>
-            </div>
-          `;
+export const EMAIL_ASSETS = {
+  headerBanner: `${EMAIL_PUBLIC_BASE}/email/header.png`,
+  replyIcon: `${EMAIL_PUBLIC_BASE}/email/reply.png`,
+  restoreIcon: `${EMAIL_PUBLIC_BASE}/email/restore.png`,
+  deleteIcon: `${EMAIL_PUBLIC_BASE}/email/delete.png`,
+  portalLogo: `${EMAIL_PUBLIC_BASE}/vite.svg`,
+  githubIcon: `${EMAIL_PUBLIC_BASE}/email/github.png`,
 };
 
 /**
- * HTML body sent when a deleted user account is restored by an admin.
+ * Unified, light-locked, client-safe transactional shell matching Nicoman Tourism's public email assets.
  */
-export const buildAccountRestoredEmailHtml = ({ fullName, email, actionUrl }) => {
-  const safeName = escapeHtml(fullName || 'Traveler');
-  const safeEmail = escapeHtml(email);
-  const safeUrl = escapeHtml(actionUrl);
-
-  return `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
-              <div style="background: linear-gradient(135deg, #14b8a6, #06b6d4); padding: 28px 32px; text-align: center;">
-                <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800;">Welcome Back to Nicoman Tourism! 🏝️</h1>
-                <p style="color: rgba(255, 255, 255, 0.9); margin: 6px 0 0 0; font-size: 14px;">Account Restored Successfully</p>
-              </div>
-              <div style="padding: 28px 32px;">
-                <p style="color: #475569; font-size: 15px; margin: 0 0 16px 0;">Hello <strong>${safeName}</strong>,</p>
-                <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 20px 0;">
-                  Good news! Your deleted Nicoman Tourism account (<strong>${safeEmail}</strong>) has been reviewed and restored by our team.
-                </p>
-                <div style="background: #f0fdfa; border-left: 4px solid #14b8a6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 24px;">
-                  <p style="color: #0f172a; font-size: 14px; margin: 0 0 6px 0; font-weight: 700;">How to log in:</p>
-                  <ul style="color: #334155; font-size: 13px; margin: 0; padding-left: 18px; line-height: 1.6;">
-                    <li><strong>Google Sign-In:</strong> Simply click "Sign in with Google" on the login page.</li>
-                    <li><strong>Email & Password:</strong> Click the button below to set your password.</li>
-                  </ul>
-                </div>
-                <div style="text-align: center; margin: 28px 0;">
-                  <a href="${safeUrl}" style="background: linear-gradient(135deg, #14b8a6, #06b6d4); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 12px; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);">
-                    Set Your Password & Log In →
-                  </a>
-                </div>
-                <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0;">
-                  If you did not request this restoration, please contact our support team at <a href="mailto:nicomantourism.myth520@silomails.com" style="color: #14b8a6;">nicomantourism.myth520@silomails.com</a>.
-                </p>
-              </div>
-            </div>
-          `;
-};
-
-/**
- * Full HTML confirmation notice sent after permanent account erasure.
- */
-export const generatePermanentDeletionEmailHtml = ({ fullName, email, purgeRef, purgeDateFormatted }) => {
-  const safeName = escapeHtml(fullName || 'Traveler');
-  const safeEmail = escapeHtml(email);
-  const safeRef = escapeHtml(purgeRef);
-  const safeDate = escapeHtml(purgeDateFormatted);
-
-  return `<!DOCTYPE html>
+const renderEmailShell = ({
+  title,
+  preheader,
+  outerBg = '#eaf4f6',
+  cardBorder = '#d5e6e8',
+  shadowRgba = 'rgba(8, 76, 97, 0.08)',
+  headerFallbackBg = '#0b5563',
+  stripeColors = ['#0c7d73', '#0284c7', '#2ba85f'],
+  footerBg = '#f3f9fa',
+  footerBorder = '#e2eff1',
+  dotColors = ['#0c7d73', '#0284c7', '#2ba85f'],
+  bodyHtml,
+  footerNote,
+}) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>Security Confirmation · Account Permanently Deleted · Nicoman Tourism</title>
+<title>${escapeHtml(title)}</title>
 <style>
   body,table,td { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
   table,td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
@@ -112,162 +62,103 @@ export const generatePermanentDeletionEmailHtml = ({ fullName, email, purgeRef, 
   a { text-decoration:none; }
   :root { color-scheme: light only; supported-color-schemes: light only; }
   @media (prefers-color-scheme: dark) {
-    .bg-outer  { background:#eef7f5 !important; }
+    .bg-outer  { background:${outerBg} !important; }
     .bg-card   { background:#ffffff !important; }
-    .txt-dark  { color:#12302c !important; }
-    .txt-muted { color:#63756f !important; }
+    .txt-dark  { color:#0f2b27 !important; }
+    .txt-muted { color:#526663 !important; }
   }
-  [data-ogsc] .bg-outer  { background:#eef7f5 !important; }
+  [data-ogsc] .bg-outer  { background:${outerBg} !important; }
   [data-ogsc] .bg-card   { background:#ffffff !important; }
-  [data-ogsc] .txt-dark  { color:#12302c !important; }
+  [data-ogsc] .txt-dark  { color:#0f2b27 !important; }
   @media screen and (max-width:600px) {
     .container { width:100% !important; }
-    .fluid-pad { padding-left:24px !important; padding-right:24px !important; }
-    .stack { display:block !important; width:100% !important; text-align:center !important; }
+    .fluid-pad { padding-left:22px !important; padding-right:22px !important; }
+    .stack { display:block !important; width:100% !important; text-align:center !important; padding-bottom:14px !important; }
+    .hero-img { height:auto !important; }
   }
 </style>
 </head>
-<body class="bg-outer" style="margin:0; padding:0; background-color:#eef7f5; font-family:'Helvetica Neue', Arial, sans-serif;">
+<body class="bg-outer"
+  style="margin:0; padding:0; background-color:${outerBg}; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
 
+  <!-- Preheader -->
   <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">
-    Security Notice: Your Nicoman Tourism account has permanently eradicated from our databases.
+    ${escapeHtml(preheader)}
     &#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;
   </div>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg-outer" style="background-color:#eef7f5;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg-outer"
+    style="background-color:${outerBg};">
     <tr>
-      <td align="center" style="padding:40px 16px;">
+      <td align="center" style="padding:32px 14px;">
 
-        <table role="presentation" width="600" class="container" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%;">
+        <table role="presentation" width="600" class="container" cellpadding="0" cellspacing="0"
+          style="max-width:600px; width:100%; background:#ffffff; border-radius:20px; border:1px solid ${cardBorder}; overflow:hidden; box-shadow:0 12px 32px ${shadowRgba};">
 
-          <!-- ===== Top accent stripe ===== -->
+          <!-- ===== 1. HEADER BANNER ===== -->
           <tr>
-            <td style="border-radius:20px 20px 0 0; overflow:hidden; line-height:0; font-size:0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-                 <td width="34%" height="6" bgcolor="#1a4fa0" style="background:#1a4fa0;">&nbsp;</td>
-                 <td width="33%" height="6" bgcolor="#ff8a5c" style="background:#ff8a5c;">&nbsp;</td>
-                 <td width="33%" height="6" bgcolor="#ffc857" style="background:#ffc857;">&nbsp;</td>
-              </tr></table>
+            <td bgcolor="${headerFallbackBg}" style="padding:0; line-height:0; font-size:0; background:${headerFallbackBg};">
+              <a href="${EMAIL_PUBLIC_BASE}" target="_blank" style="display:block;">
+                <img src="${EMAIL_ASSETS.headerBanner}"
+                  alt="Nicoman Tourism — Andaman & Nicobar Islands" width="600" class="hero-img"
+                  style="display:block; width:100%; max-width:600px; height:auto; border:0; outline:none;" />
+              </a>
             </td>
           </tr>
 
-          <!-- ===== Header ===== -->
+          <!-- Accent hairline -->
           <tr>
-            <td bgcolor="#1a4fa0" style="background:linear-gradient(135deg,#2563c7 0%,#103d80 100%); padding:38px 40px 46px;" class="fluid-pad">
+            <td style="line-height:0; font-size:0; padding:0;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td valign="middle" width="76">
-                    <!-- Logo badge: palm + sun + shore, built with CSS shapes -->
+                  <td width="40%" height="3" bgcolor="${stripeColors[0]}" style="background:${stripeColors[0]};">&nbsp;</td>
+                  <td width="35%" height="3" bgcolor="${stripeColors[1]}" style="background:${stripeColors[1]};">&nbsp;</td>
+                  <td width="25%" height="3" bgcolor="${stripeColors[2]}" style="background:${stripeColors[2]};">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ===== 2-4. MAIN BODY ===== -->
+          <tr>
+            <td bgcolor="#ffffff" class="bg-card fluid-pad" style="padding:28px 40px 28px;">
+              ${bodyHtml}
+            </td>
+          </tr>
+
+          <!-- ===== 5. FOOTER (Portal vite.svg & GitHub Icons) ===== -->
+          <tr>
+            <td align="center" bgcolor="${footerBg}"
+              style="background:${footerBg}; border-top:1px solid ${footerBorder}; padding:22px 24px 20px;">
+
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 14px;">
+                <tr>
+                  <td style="padding:0 7px;">
                     <table role="presentation" cellpadding="0" cellspacing="0">
                       <tr>
-                        <td width="64" height="64" align="center" valign="middle" bgcolor="#ffffff" style="background:#ffffff; border-radius:50%;">
-                          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-                            <tr>
-                              <td align="center" style="position:relative; padding:0;">
-                                <div style="position:absolute; top:-2px; right:2px; width:10px; height:10px; background:#ffc857; border-radius:50%; box-shadow:0 0 0 3px rgba(255,200,87,0.30);">&nbsp;</div>
-                              </td>
-                            </tr>
-                            <tr>
-                              <td align="center">
-                                <div style="width:34px; height:26px; background:linear-gradient(135deg,#22b79f,#0c7d73); border-radius:60% 40% 55% 45% / 55% 60% 40% 45%; margin:6px auto 0;">&nbsp;</div>
-                              </td>
-                            </tr>
-                            <tr>
-                              <td align="center">
-                                <div style="width:5px; height:12px; background:linear-gradient(180deg,#b17b47,#7a4d28); border-radius:2px; margin:-3px auto 0;">&nbsp;</div>
-                              </td>
-                            </tr>
-                            <tr>
-                              <td align="center">
-                                <div style="width:28px; height:6px; background:#f4dcb2; border-radius:50%; margin:0 auto;">&nbsp;</div>
-                              </td>
-                            </tr>
-                          </table>
+                        <td width="42" height="42" align="center" valign="middle"
+                          style="border-radius:50%; overflow:hidden; border:1px solid ${cardBorder}; background:#ffffff;">
+                          <a href="${EMAIL_PUBLIC_BASE}" target="_blank" title="Visit Nicoman Tourism"
+                            style="display:block; width:42px; height:42px;">
+                            <img src="${EMAIL_ASSETS.portalLogo}" alt="Nicoman Tourism Portal"
+                              width="42" height="42"
+                              style="display:block; width:42px; height:42px; border:0; outline:none; border-radius:50%; object-fit:cover;" />
+                          </a>
                         </td>
                       </tr>
                     </table>
                   </td>
-                  <td valign="middle" style="padding-left:6px;">
-                    <span style="font-size:24px; font-weight:700; color:#ffffff; letter-spacing:-0.3px;">Nicoman</span><br>
-                    <span style="font-size:10.5px; font-weight:600; letter-spacing:2.6px; color:#b8d0f5;">TOURISM</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- ===== Wave transition ===== -->
-          <tr>
-            <td bgcolor="#103d80" style="line-height:0; font-size:0; padding:0;">
-              <div style="width:calc(100% + 40px); margin:0 -20px; height:34px; background:#ffffff; border-radius:50% 50% 0 0 / 100% 100% 0 0;">&nbsp;</div>
-            </td>
-          </tr>
-
-          <!-- ===== MAIN CARD BODY ===== -->
-          <tr>
-            <td bgcolor="#ffffff" class="bg-card fluid-pad" style="padding:4px 44px 32px;">
-
-              <!-- Security pill tag -->
-              <table role="presentation" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="background:linear-gradient(135deg,#e8eeff,#f0f4ff); border-radius:20px; padding:5px 16px; border:1px solid #d0d9ff;">
-                    <span style="font-size:11px; font-weight:700; letter-spacing:1.6px; color:#4a6cf7; text-transform:uppercase;">&#9733; Security Confirmation</span>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Big hero banner strip -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">
-                <tr>
-                  <td style="background:linear-gradient(135deg,#f0f4ff 0%,#e8f8f6 100%); border-radius:16px; padding:28px 28px 22px; border-left:4px solid #4a6cf7;">
-
-                    <!-- Icon row -->
-                    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:16px;">
-                      <tr>
-                        <!-- Shield check icon -->
-                        <td width="48" height="48" align="center" valign="middle" bgcolor="#ffffff" style="background:#ffffff; border-radius:12px; box-shadow:0 2px 8px rgba(74,108,247,0.12);">
-                          <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr>
-                              <td align="center">
-                                <div style="width:20px; height:24px; background:linear-gradient(135deg,#4a6cf7,#2563c7); border-radius:3px 3px 10px 10px; margin:0 auto; text-align:center; line-height:24px; color:#ffffff; font-size:11px; font-weight:bold;">&#10003;</div>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                        <td style="padding-left:14px;" valign="middle">
-                          <div style="font-size:11px; font-weight:700; letter-spacing:0.8px; color:#4a6cf7; text-transform:uppercase; margin-bottom:2px;">Account Purge Confirmation</div>
-                          <div style="font-size:12px; color:#8a9a97; line-height:1.4;">Right to Erasure &amp; Complete User Data Purge</div>
-                        </td>
-                      </tr>
-                    </table>
-
-                    <h2 style="margin:0 0 10px; font-size:23px; line-height:1.35; color:#0f2b27; font-weight:700;">
-                      Account &amp; Data are Permanently Deleted
-                    </h2>
-                    <p style="margin:0; font-size:15px; line-height:1.75; color:#5c6e6a;">
-                      Hello <strong style="color:#0f2b27;">${safeName}</strong>,<br><br>
-                      Your Nicoman Tourism account registered with <strong style="color:#0f2b27;">${safeEmail}</strong> and all associated data records have been <strong>permanently and irreversibly purged</strong> from our databases. Thank you for using our service! Your journey with Nicoman may have paused, but the islands will always be waiting for you. If you ever wish to explore the emerald seas again, you are always warmly welcomed with open arms to create a new account anytime🌴💙
-                    </p>
-                  </td>
-                </tr>
-              </table><br>
-
-              <!-- Status badge -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="center">
+                  <td style="padding:0 7px;">
                     <table role="presentation" cellpadding="0" cellspacing="0">
                       <tr>
-                        <td
-                          align="center"
-                          bgcolor="#2ba85f"
-                          style="border-radius:30px; background:linear-gradient(135deg,#22b79f,#0c7d73); padding:13px 36px; box-shadow:0 3px 12px rgba(12,125,115,0.22);"
-                        >
-                          <span
-                            style="display:inline-block; font-size:14px; line-height:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;"
-                          >
-                            &#10003;&nbsp; What was removed?
-                          </span>
+                        <td width="42" height="42" align="center" valign="middle" bgcolor="#0f172a"
+                          style="background:#0f172a; border-radius:50%; overflow:hidden;">
+                          <a href="${GITHUB_REPO_URL}" target="_blank" title="Nicoman Tourism on GitHub"
+                            style="display:block; width:42px; height:42px;">
+                            <img src="${EMAIL_ASSETS.githubIcon}" alt="GitHub Repository"
+                              width="42" height="42"
+                              style="display:block; width:42px; height:42px; border:0; outline:none; border-radius:50%; object-fit:cover;" />
+                          </a>
                         </td>
                       </tr>
                     </table>
@@ -275,203 +166,390 @@ export const generatePermanentDeletionEmailHtml = ({ fullName, email, purgeRef, 
                 </tr>
               </table>
 
-              <!-- What was purged strip -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 12px;">
                 <tr>
-                  <td style="background:#f9fbfa; border-radius:12px; padding:18px 20px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-
-                      <!-- row 1 -->
-                      <tr>
-                        <td width="28" valign="top" style="padding-top:1px;">
-                          <div style="width:20px; height:20px; background:#eaf6f4; border-radius:50%; text-align:center; line-height:20px;">
-                            <div style="width:8px; height:8px; background:#0c7d73; border-radius:50%; margin:6px auto;">&nbsp;</div>
-                          </div>
-                        </td>
-                        <td style="font-size:13.5px; color:#3a4a47; font-weight:600; padding-left:8px; padding-bottom:12px;">
-                          Account &amp; Login Credentials
-                          <div style="font-size:12px; font-weight:400; color:#8a9a97; margin-top:2px;">Your profile, login details and contact information have been completely wiped.</div>
-                        </td>
-                      </tr>
-
-                      <!-- row 2 -->
-                      <tr>
-                        <td width="28" valign="top" style="padding-top:1px;">
-                          <div style="width:20px; height:20px; background:#fff1ea; border-radius:50%; text-align:center; line-height:20px;">
-                            <div style="width:8px; height:8px; background:#e06a3d; border-radius:50%; margin:6px auto;">&nbsp;</div>
-                          </div>
-                        </td>
-                        <td style="font-size:13.5px; color:#3a4a47; font-weight:600; padding-left:8px; padding-bottom:12px;">
-                          Bookings &amp; Trip History
-                          <div style="font-size:12px; font-weight:400; color:#8a9a97; margin-top:2px;">All past hotel reservations, ferry tickets and travel records have been cleared.</div>
-                        </td>
-                      </tr>
-
-                      <!-- row 3 -->
-                      <tr>
-                        <td width="28" valign="top" style="padding-top:1px;">
-                          <div style="width:20px; height:20px; background:#eafaf1; border-radius:50%; text-align:center; line-height:20px;">
-                            <div style="width:8px; height:8px; background:#2ba85f; border-radius:50%; margin:6px auto;">&nbsp;</div>
-                          </div>
-                        </td>
-                        <td style="font-size:13.5px; color:#3a4a47; font-weight:600; padding-left:8px;">
-                          Customer Support &amp; Messages
-                          <div style="font-size:12px; font-weight:400; color:#8a9a97; margin-top:2px;">All inquiry messages, feedback and customer support threads have been removed.</div>
-                        </td>
-                      </tr>
-
-                    </table>
-                  </td>
+                  <td style="padding:0 3px;"><div style="width:5px; height:5px; background:${dotColors[0]}; border-radius:50%;">&nbsp;</div></td>
+                  <td style="padding:0 3px;"><div style="width:5px; height:5px; background:${dotColors[1]}; border-radius:50%;">&nbsp;</div></td>
+                  <td style="padding:0 3px;"><div style="width:5px; height:5px; background:${dotColors[2]}; border-radius:50%;">&nbsp;</div></td>
                 </tr>
               </table>
 
-              <!-- Audit verification token box -->
-              <p style="margin:26px 0 6px; font-size:12.5px; color:#8a9a97;">
-                Permanent Data Deletion Audit Reference:
+              <p style="margin:0 0 4px; font-size:12.5px; color:#2b413e; font-weight:700;">Nicoman Tourism</p>
+              <p style="margin:0; font-size:11px; line-height:1.55; color:#526663;">
+                ${footerNote}
               </p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td bgcolor="#f5f8f7" style="background:#f5f8f7; border:1px solid #dce8e5; border-radius:10px; padding:12px 14px;">
-                    <div style="font-size:12px; color:#1a4fa0; font-weight:700; font-family:Consolas, Menlo, monospace; word-break:break-all;">
-                      REF: ${safeRef}
-                    </div>
-                    <div style="font-size:11.5px; color:#63756f; margin-top:4px; font-family:Consolas, Menlo, monospace;">
-                      Purge Timestamp: ${safeDate}
-                    </div>
-                  </td>
-                </tr>
-              </table>
 
-              <!-- Notice -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;">
-                <tr>
-                  <td width="22" valign="top">
-                    <div style="width:16px; height:16px; border-radius:50%; background:#ffc857; text-align:center; line-height:16px; font-size:10px; font-weight:700; color:#6b4b00; font-family:Georgia,serif;">i</div>
-                  </td>
-                  <td style="font-size:12.5px; line-height:1.6; color:#8a9a97; padding-left:4px;">
-                    This deletion is permanent and cannot be restored. Thank you sincerely for having been a part of the Nicoman family. Whenever you're ready for your next island getaway, we would love to warmly welcome you back with a brand new account anytime.
-                  </td>
-                </tr>
-              </table>
-
-              <div style="height:1px; background:#edf2f1; margin:30px 0 0;">&nbsp;</div>
-            </td>
-          </tr>
-
-          <!-- ===== FEATURE STRIP ===== -->
-          <tr>
-            <td bgcolor="#ffffff" class="bg-card" style="padding:24px 30px 38px; border-radius:0 0 20px 20px;">
-
-              <p style="margin:0 0 18px; font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:#9ab0ab; text-align:center; font-weight:700;">What Awaits You</p>
-
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-
-                  <!-- Privacy -->
-                  <td align="center" width="33%" class="stack" style="padding:8px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-                      <tr>
-                        <td width="50" height="50" align="center" valign="middle" bgcolor="#eaf3ff" style="background:#eaf3ff; border-radius:14px;">
-                          <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr><td align="center">
-                              <div style="width:2px; height:8px; background:#2f7fd6; margin:0 auto;">&nbsp;</div>
-                              <div style="width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:4px solid #ff8a5c; margin:0 auto;">&nbsp;</div>
-                            </td></tr>
-                            <tr><td>
-                              <div style="width:26px; height:9px; background:#2f7fd6; border-radius:0 0 13px 13px; margin:0 auto;">&nbsp;</div>
-                            </td></tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                    <p style="margin:10px 0 2px; font-size:12px; color:#2a3a36; font-weight:700;">Ferry Schedules</p>
-                    <p style="margin:0; font-size:11px; color:#9aaba7;">Real-time timings</p>
-                  </td>
-
-                  <!-- Security -->
-                  <td align="center" width="33%" class="stack" style="padding:8px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-                      <tr>
-                        <td width="50" height="50" align="center" valign="middle" bgcolor="#fff1ea" style="background:#fff1ea; border-radius:14px;">
-                          <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr><td align="center">
-                              <div style="width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:9px solid #e06a3d;">&nbsp;</div>
-                            </td></tr>
-                            <tr><td align="center">
-                              <div style="width:18px; height:11px; background:#f2a37a; border-radius:0 0 2px 2px;">
-                                <div style="width:4px; height:6px; background:#c45c2a; border-radius:1px; margin:5px auto 0;">&nbsp;</div>
-                              </div>
-                            </td></tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                    <p style="margin:10px 0 2px; font-size:12px; color:#2a3a36; font-weight:700;">Verified Stays</p>
-                    <p style="margin:0; font-size:11px; color:#9aaba7;">Handpicked resorts</p>
-                  </td>
-
-                  <!-- Return -->
-                  <td align="center" width="33%" class="stack" style="padding:8px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-                      <tr>
-                        <td width="50" height="50" align="center" valign="middle" bgcolor="#eafaf1" style="background:#eafaf1; border-radius:14px;">
-                          <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr><td align="center">
-                              <div style="width:16px; height:16px; background:#2ba85f; border-radius:50% 50% 50% 0; margin:0 auto; transform:rotate(-45deg);">
-                                <div style="width:6px; height:6px; background:#eafaf1; border-radius:50%; margin:5px auto;">&nbsp;</div>
-                              </div>
-                            </td></tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                    <p style="margin:10px 0 2px; font-size:12px; color:#2a3a36; font-weight:700;">Mapped Routes</p>
-                    <p style="margin:0; font-size:11px; color:#9aaba7;">Island to island</p>
-                  </td>
-
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- ===== FOOTER ===== -->
-          <tr>
-            <td align="center" style="padding:30px 20px 14px;">
-
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 20px;">
-                <tr>
-                  <td style="padding:0 5px;">
-                    <div style="width:32px; height:32px; background:#0c7d73; border-radius:50%; text-align:center; line-height:32px; font-size:13px; color:#ffffff; font-weight:700; font-family:Arial,sans-serif;">f</div>
-                  </td>
-                  <td style="padding:0 5px;">
-                    <div style="width:32px; height:32px; background:#e06a3d; border-radius:50%; text-align:center; line-height:32px; font-size:11px; color:#ffffff; font-weight:700; font-family:Arial,sans-serif;">ig</div>
-                  </td>
-                  <td style="padding:0 5px;">
-                    <div style="width:32px; height:32px; background:#1d9bf0; border-radius:50%; text-align:center; line-height:32px; font-size:12px; color:#ffffff; font-weight:700; font-family:Arial,sans-serif;">x</div>
-                  </td>
-                </tr>
-              </table>
-
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 18px;">
-                <tr>
-                  <td style="padding:0 3px;"><div style="width:5px;height:5px;background:#0c7d73;border-radius:50%;">&nbsp;</div></td>
-                  <td style="padding:0 3px;"><div style="width:5px;height:5px;background:#ff7f50;border-radius:50%;">&nbsp;</div></td>
-                  <td style="padding:0 3px;"><div style="width:5px;height:5px;background:#ffc857;border-radius:50%;">&nbsp;</div></td>
-                </tr>
-              </table>
-
-              <p style="margin:0 0 5px; font-size:12.5px; color:#4a5e5a; font-weight:700;">Nicoman Tourism</p>
-              <p style="margin:0 0 18px; font-size:11px; line-height:1.6; color:#000000;">
-                You're receiving this confirmation that your account and data were permanently deleted under privacy regulations. This is an auto-generated notice; please do not reply to this mail.
-              </p>
             </td>
           </tr>
 
         </table>
+
       </td>
     </tr>
   </table>
 
 </body>
 </html>`;
+
+/**
+ * Shared `[icon] + title + subtitle` header row inside the card body.
+ */
+const renderCardTitleRow = ({
+  iconUrl,
+  iconAlt,
+  iconBg,
+  iconBorder,
+  heading,
+  subheading,
+  subColor,
+}) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:16px;">
+    <tr>
+      <td width="56" valign="middle">
+        <table role="presentation" cellpadding="0" cellspacing="0">
+          <tr>
+            <td width="54" height="54" align="center" valign="middle" bgcolor="${iconBg}"
+              style="background:${iconBg}; border:1px solid ${iconBorder}; border-radius:15px;">
+              <img src="${iconUrl}" alt="${escapeHtml(iconAlt)}" width="36" height="36"
+                style="display:block; border:0; outline:none;" />
+            </td>
+          </tr>
+        </table>
+      </td>
+      <td valign="middle" style="padding-left:14px;">
+        <h1 class="txt-dark"
+          style="margin:0; font-size:21px; line-height:1.28; color:#0f2b27; font-weight:800; letter-spacing:-0.2px;">
+          ${heading}
+        </h1>
+        <p style="margin:3px 0 0; font-size:12.5px; color:${subColor}; font-weight:600;">
+          ${subheading}
+        </p>
+      </td>
+    </tr>
+  </table>`;
+
+/**
+ * HTML body for admin replies to customer contact queries (`reply.png`).
+ */
+export const buildQueryReplyEmailHtml = ({ customerName, replyText, originalMessage, replyToken }) => {
+  const safeName = escapeHtml(customerName || 'Traveler');
+  const safeReply = escapeHtml(replyText);
+  const safeOriginal = escapeHtml(originalMessage);
+  const safeToken = escapeHtml(replyToken);
+
+  const bodyHtml = `
+    ${renderCardTitleRow({
+    iconUrl: EMAIL_ASSETS.replyIcon,
+    iconAlt: 'Support Team Reply',
+    iconBg: '#ecfdf5',
+    iconBorder: '#a7f3d0',
+    heading: 'Admin Replied to your inquiry',
+    subheading: `Nicoman Helpdesk on token [#${safeToken}] &#127965;&#65039;`,
+    subColor: '#16a34a',
+  })}
+
+    <p class="txt-muted" style="margin:0 0 8px; font-size:14.5px; color:#4b625e;">
+      Hello <strong style="color:#0f2b27;">${safeName}</strong>,
+    </p>
+    <p class="txt-muted" style="margin:0 0 18px; font-size:14px; color:#526663;">
+      Our support team has replied to your query:
+    </p>
+
+    <!-- Admin Reply Card -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+      <tr>
+        <td bgcolor="#f0fdf4"
+          style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #16a34a; padding:16px 18px; border-radius:0 14px 14px 0;">
+          <p style="color:#0f2b27; font-size:14.5px; line-height:1.65; margin:0; white-space:pre-wrap;">${safeReply}</p>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Customer Original Message -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
+      <tr>
+        <td bgcolor="#f7fcf9"
+          style="background:#f7fcf9; border:1px solid #dcfce7; border-radius:12px; padding:14px 16px;">
+          <p style="color:#15803d; font-size:11.5px; margin:0 0 5px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px;">
+            Your Original Message
+          </p>
+          <p style="color:#526663; font-size:13px; margin:0; font-style:italic; line-height:1.55;">
+            "${safeOriginal}"
+          </p>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Portal CTA Button -->
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+      <tr>
+        <td align="center" bgcolor="#16a34a"
+          style="border-radius:12px; background:linear-gradient(135deg,#22c55e 0%,#15803d 100%); box-shadow:0 6px 16px rgba(22, 163, 74, 0.24);">
+          <a href="${EMAIL_PUBLIC_BASE}" target="_blank"
+            style="display:inline-block; padding:12px 30px; font-size:14px; font-weight:700; color:#ffffff; border-radius:12px; letter-spacing:0.2px;">
+            Explore Nicoman Tourism &nbsp;&#8594;
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Direct Reply Notice -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td width="20" valign="top" style="padding-top:2px;">
+          <div style="width:16px; height:16px; border-radius:50%; background:#dcfce7; border:1px solid #22c55e; text-align:center; line-height:15px; font-size:10px; font-weight:800; color:#15803d; font-family:Georgia,serif;">i</div>
+        </td>
+        <td style="font-size:12px; line-height:1.55; color:#526663; padding-left:6px;">
+          &#128172; <strong style="color:#0f2b27;">Need to reply?</strong> Simply reply directly to this email and your response will attach to reference <strong style="font-family:Consolas, Menlo, monospace; color:#15803d;">[#${safeToken}]</strong> automatically.
+        </td>
+      </tr>
+    </table>
+  `;
+
+  return renderEmailShell({
+    title: `Nicoman Tourism Support [#${safeToken}]`,
+    preheader: `Our support team has replied to your query (Reference Token: [#${safeToken}]).`,
+    outerBg: '#edf9f2',
+    cardBorder: '#bbf7d0',
+    shadowRgba: 'rgba(22, 163, 74, 0.08)',
+    headerFallbackBg: '#166534',
+    stripeColors: ['#16a34a', '#22c55e', '#10b981'],
+    footerBg: '#f0fdf4',
+    footerBorder: '#dcfce7',
+    dotColors: ['#16a34a', '#22c55e', '#10b981'],
+    bodyHtml,
+    footerNote: `Reference Token: [#${safeToken}] &middot; Andaman &amp; Nicobar Islands Portal &middot; Reply directly to continue this conversation.`,
+  });
+};
+
+/**
+ * HTML body sent when a deleted user account is restored by an admin (`restore.png`).
+ */
+export const buildAccountRestoredEmailHtml = ({ fullName, email, actionUrl }) => {
+  const safeName = escapeHtml(fullName || 'Traveler');
+  const safeEmail = escapeHtml(email);
+  const safeUrl = escapeHtml(actionUrl);
+
+  const bodyHtml = `
+    ${renderCardTitleRow({
+    iconUrl: EMAIL_ASSETS.restoreIcon,
+    iconAlt: 'Account Restored',
+    iconBg: '#fff7ed',
+    iconBorder: '#fed7aa',
+    heading: 'Welcome back to Nicoman! &#127965;&#65039;',
+    subheading: 'Account Restored Successfully & Ready to explore &#127881;',
+    subColor: '#ea580c',
+  })}
+
+    <p class="txt-muted" style="margin:0 0 10px; font-size:14.5px; color:#4b625e;">
+      Hello <strong style="color:#0f2b27;">${safeName}</strong>,
+    </p>
+    <p class="txt-muted" style="margin:0 0 20px; font-size:14.5px; line-height:1.68; color:#4b625e;">
+      Good news! Your deleted Nicoman Tourism account (<strong style="color:#0f2b27;">${safeEmail}</strong>) has been reviewed and restored by our team.
+    </p>
+
+    <!-- Login Instructions -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
+      <tr>
+        <td bgcolor="#fffaf5"
+          style="background:#fffaf5; border:1px solid #fed7aa; border-left:4px solid #f97316; padding:15px 18px; border-radius:0 14px 14px 0;">
+          <p style="color:#9a3412; font-size:13.5px; margin:0 0 8px; font-weight:700;">How to log in:</p>
+          <ul style="color:#334155; font-size:13px; margin:0; padding-left:18px; line-height:1.7;">
+            <li><strong>Google Sign-In:</strong> Simply click "Sign in with Google" on the login page.</li>
+            <li><strong>Email &amp; Password:</strong> Click the button below to set your password.</li>
+          </ul>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Primary Restore CTA -->
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+      <tr>
+        <td align="center" bgcolor="#ea580c"
+          style="border-radius:12px; background:linear-gradient(135deg,#f97316 0%,#ea580c 100%); box-shadow:0 6px 16px rgba(234, 88, 12, 0.26);">
+          <a href="${safeUrl}"
+            style="display:inline-block; padding:13px 32px; font-size:14.5px; font-weight:700; color:#ffffff; border-radius:12px; letter-spacing:0.2px;">
+            Set Your Password &amp; Log In &nbsp;&#8594;
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Fallback URL Box -->
+    <p style="margin:0 0 6px; font-size:12px; color:#748885; font-weight:600;">
+      Button not working? Copy and paste this link:
+    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:16px;">
+      <tr>
+        <td bgcolor="#fffaf5"
+          style="background:#fffaf5; border:1px solid #fed7aa; border-radius:10px; padding:10px 13px;">
+          <span style="font-size:11.5px; color:#c2410c; word-break:break-all; font-family:Consolas, Menlo, monospace; line-height:1.45;">${safeUrl}</span>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Security Notice -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td width="20" valign="top" style="padding-top:2px;">
+          <div style="width:16px; height:16px; border-radius:50%; background:#ffedd5; border:1px solid #f97316; text-align:center; line-height:15px; font-size:10px; font-weight:800; color:#9a3412; font-family:Georgia,serif;">i</div>
+        </td>
+        <td style="font-size:12px; line-height:1.55; color:#6b7f7b; padding-left:6px;">
+          If you did not request this restoration, please contact our support team at <a href="mailto:nicomantourism.myth520@silomails.com" style="color:#c2410c; font-weight:700;">nicomantourism.myth520@silomails.com</a>.
+        </td>
+      </tr>
+    </table>
+  `;
+
+  return renderEmailShell({
+    title: 'Welcome Back to Nicoman Tourism! Account Restored Successfully',
+    preheader: `Good news! Your deleted Nicoman Tourism account (${safeEmail}) has been reviewed and restored by our team.`,
+    outerBg: '#fff7ed',
+    cardBorder: '#fed7aa',
+    shadowRgba: 'rgba(234, 88, 12, 0.08)',
+    headerFallbackBg: '#9a3412',
+    stripeColors: ['#f97316', '#ea580c', '#f59e0b'],
+    footerBg: '#fff7ed',
+    footerBorder: '#fed7aa',
+    dotColors: ['#f97316', '#ea580c', '#f59e0b'],
+    bodyHtml,
+    footerNote:
+      'You are receiving this notification because your Nicoman Tourism account access was restored. This is an auto-generated mail.',
+  });
+};
+
+/**
+ * Full HTML confirmation notice sent after permanent account erasure (`delete.png`).
+ */
+export const generatePermanentDeletionEmailHtml = ({ fullName, email, purgeRef, purgeDateFormatted }) => {
+  const safeName = escapeHtml(fullName || 'Traveler');
+  const safeEmail = escapeHtml(email);
+  const safeRef = escapeHtml(purgeRef);
+  const safeDate = escapeHtml(purgeDateFormatted);
+
+  const removedItems = [
+    {
+      dot: '#0c7d73',
+      title: 'Account &amp; Login Credentials',
+      desc: 'Your profile, login details and contact information have been completely wiped.',
+    },
+    {
+      dot: '#e06a3d',
+      title: 'Bookings &amp; Trip History',
+      desc: 'All past hotel reservations, ferry tickets and travel records have been cleared.',
+    },
+    {
+      dot: '#2ba85f',
+      title: 'Customer Support &amp; Messages',
+      desc: 'All inquiry messages, feedback and customer support threads have been removed.',
+    },
+  ];
+
+  const removedRowsHtml = removedItems
+    .map(
+      (item, idx) => `
+        <tr>
+          <td width="16" valign="top" style="padding-top:5px;">
+            <div style="width:7px; height:7px; background:${item.dot}; border-radius:50%;">&nbsp;</div>
+          </td>
+          <td style="font-size:12.5px; color:#1f2e2b; font-weight:600; padding-left:6px;${idx < removedItems.length - 1 ? ' padding-bottom:9px;' : ''}">
+            ${item.title}
+            <span style="display:block; font-size:11.5px; font-weight:400; color:#64748b; margin-top:2px;">${item.desc}</span>
+          </td>
+        </tr>`
+    )
+    .join('');
+
+  const bodyHtml = `
+    ${renderCardTitleRow({
+    iconUrl: EMAIL_ASSETS.deleteIcon,
+    iconAlt: 'Account Permanently Purged',
+    iconBg: '#fff7ed',
+    iconBorder: '#fed7aa',
+    heading: 'Account &amp; Data Permanently Deleted',
+    subheading: 'Completed User Data Deletion &#128737;&#65039;',
+    subColor: '#be123c',
+  })}
+
+    <p class="txt-muted" style="margin:0 0 10px; font-size:14.5px; color:#4b625e;">
+      Hello <strong style="color:#0f2b27;">${safeName}</strong>,
+    </p>
+    <p class="txt-muted" style="margin:0 0 20px; font-size:14px; line-height:1.68; color:#4b625e;">
+      Your Nicoman Tourism account registered with <strong style="color:#0f2b27;">${safeEmail}</strong> and all associated data records have been <strong>permanently and irreversibly purged</strong> from our databases. Thank you for using our service! Your journey with Nicoman may have paused, but the islands will always be waiting for you. If you ever wish to explore the emerald seas again, you are always warmly welcomed with open arms to create a new account anytime &#127796;&#128153;
+    </p>
+
+    <!-- What Was Removed Summary -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+      <tr>
+        <td bgcolor="#fff8f9"
+          style="background:#fff8f9; border:1px solid #f5d0d7; border-radius:12px; padding:14px 16px;">
+          <p style="margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:1.2px; color:#be123c; text-transform:uppercase;">
+            &#10003;&nbsp; What Was Removed
+          </p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            ${removedRowsHtml}
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Audit Reference Box -->
+    <p style="margin:0 0 6px; font-size:12px; color:#64748b; font-weight:600;">
+      Permanent Data Deletion Audit Reference:
+    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+      <tr>
+        <td bgcolor="#fff8f9"
+          style="background:#fff8f9; border:1px solid #f5d0d7; border-radius:10px; padding:11px 14px;">
+          <div style="font-size:12px; color:#be123c; font-weight:700; font-family:Consolas, Menlo, monospace; word-break:break-all;">
+            REF: ${safeRef}
+          </div>
+          <div style="font-size:11.5px; color:#64748b; margin-top:4px; font-family:Consolas, Menlo, monospace;">
+            Purge Timestamp: ${safeDate}
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Optional Return CTA -->
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+      <tr>
+        <td align="center" bgcolor="#be123c"
+          style="border-radius:12px; background:linear-gradient(135deg,#e11d48 0%,#be123c 100%); box-shadow:0 6px 16px rgba(190, 18, 60, 0.24);">
+          <a href="${EMAIL_PUBLIC_BASE}" target="_blank"
+            style="display:inline-block; padding:12px 30px; font-size:14px; font-weight:700; color:#ffffff; border-radius:12px; letter-spacing:0.2px;">
+            Visit Nicoman Tourism &nbsp;&#8594;
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Permanent Erasure Legal Note -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td width="20" valign="top" style="padding-top:2px;">
+          <div style="width:16px; height:16px; border-radius:50%; background:#fef3c7; border:1px solid #f59e0b; text-align:center; line-height:15px; font-size:10px; font-weight:800; color:#92400e; font-family:Georgia,serif;">i</div>
+        </td>
+        <td style="font-size:12px; line-height:1.55; color:#6b7f7b; padding-left:6px;">
+          This deletion is permanent and cannot be restored. Thank you sincerely for having been a part of the Nicoman family. Whenever you're ready for your next island getaway, we would love to warmly welcome you back with a brand new account anytime.
+        </td>
+      </tr>
+    </table>
+  `;
+
+  return renderEmailShell({
+    title: 'Security Confirmation · Account Permanently Deleted · Nicoman Tourism',
+    preheader: 'Security Notice: Your Nicoman Tourism account has permanently eradicated from our databases.',
+    outerBg: '#fdf2f4',
+    cardBorder: '#f5d0d7',
+    shadowRgba: 'rgba(190, 18, 60, 0.08)',
+    headerFallbackBg: '#881337',
+    stripeColors: ['#be123c', '#f59e0b', '#0c7d73'],
+    footerBg: '#fdf2f4',
+    footerBorder: '#f5d0d7',
+    dotColors: ['#be123c', '#f59e0b', '#0c7d73'],
+    bodyHtml,
+    footerNote:
+      "You're receiving this confirmation that your account and data were permanently deleted under privacy regulations. This is an auto-generated notice; please do not reply to this mail.",
+  });
 };

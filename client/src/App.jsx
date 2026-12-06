@@ -5,7 +5,6 @@ import InteractiveToast from './components/InteractiveToast';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ChatBot from './components/ChatBot';
-import AlertBanner from './components/AlertBanner';
 import Home from './pages/Home';
 import TouristPlaces from './pages/TouristPlaces';
 import Hotels from './pages/Hotels';
@@ -141,7 +140,6 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
       <Navbar />
-      <AlertBanner />
 
       <Suspense fallback={<PageLoader />}>
         <AppRoutes />
