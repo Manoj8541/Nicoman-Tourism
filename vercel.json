@@ -1,10 +1,10 @@
 {
-  "version": 2,
+  "installCommand": "npm run install:all",
   "buildCommand": "node build.js",
   "outputDirectory": "client/dist",
-  "installCommand": "npm install && cd client && npm install && cd ../booking-demo && npm install",
   "framework": null,
   "rewrites": [
+    { "source": "/api", "destination": "/api" },
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/book", "destination": "/book/index.html" },
     { "source": "/book/(.*)", "destination": "/book/$1" },
@@ -14,31 +14,22 @@
     {
       "source": "/assets/(.*)",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/book/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self)" }
       ]
     }
   ]

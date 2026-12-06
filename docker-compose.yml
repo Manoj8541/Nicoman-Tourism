@@ -4,14 +4,9 @@
 #  Quick Start:
 #    docker compose up --build
 #
-#  The full-stack application will be live at:
-#    http://localhost:5000
-#
-#  Booking portal embedded at:
-#    http://localhost:5000/book/
+#  App:            http://localhost:5000
+#  Booking Portal: http://localhost:5000/book/
 # ==============================================================================
-
-version: '3.8'
 
 services:
   app:
@@ -26,14 +21,19 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=5000
+      - SITE_URL=${SITE_URL:-http://localhost:5000}
       - SUPABASE_URL=${SUPABASE_URL:-https://aojjkrpvzlmxylcyaddg.supabase.co}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
       - RESEND_API_KEY=${RESEND_API_KEY}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
       - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET}
+      - RESEND_INBOUND_ADDRESS=${RESEND_INBOUND_ADDRESS}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
     env_file:
-      - .env
+      - path: .env
+        required: false
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
       interval: 30s
@@ -41,9 +41,8 @@ services:
       retries: 3
       start_period: 10s
 
-# ── Optional: Standalone Local PostgreSQL (for complete offline hosting) ──────
-# To start with a local database instead of cloud Supabase:
-#   docker compose --profile local-db up --build
+  # Optional Standalone Local PostgreSQL:
+  #   docker compose --profile local-db up --build
   postgres:
     profiles: ["local-db"]
     container_name: nicoman-tourism-postgres

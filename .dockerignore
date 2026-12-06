@@ -9,21 +9,23 @@ yarn-error.log*
 
 # ── Local Environment & Secret Files ─────────────────────────────────────────
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 client/.env
 server/.env
 booking-demo/.env
 
-# ── Build Outputs & Caches ───────────────────────────────────────────────────
+# ── Build Outputs, Docs & Caches ─────────────────────────────────────────────
 dist
 client/dist
 booking-demo/dist
+coverage
 .vite
+.vercel
 .cache
 .system_generated
+*.md
+!LICENSE
 
 # ── Git & IDE Directories ────────────────────────────────────────────────────
 .git
