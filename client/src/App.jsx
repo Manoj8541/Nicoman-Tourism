@@ -18,12 +18,10 @@ import Auth from './pages/Auth';
 import AuthCallback from './pages/AuthCallback';
 import ResetPassword from './pages/ResetPassword';
 import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import RequireAuth from './components/RequireAuth';
 import RequireRole from './components/RequireRole';
-import { GiIsland } from 'react-icons/gi';
 
-import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
 
 // ─── Scroll to top on every route change ──────────────────────────────────────
@@ -40,30 +38,6 @@ const Vlogs = lazy(() => import('./pages/Vlogs'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Bookings = lazy(() => import('./pages/Bookings'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-
-// ─── Branded splash shown while Supabase resolves the initial session ──────────
-// Prevents the blank-body flash that occurs because auth state is async on mount.
-const AuthSplash = () => (
-  <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-5
-    bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
-    <motion.div
-      animate={{ rotate: 360 }}
-      transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
-      className="text-6xl text-teal-500"
-    >
-      <GiIsland />
-    </motion.div>
-    <div className="flex flex-col items-center gap-1">
-      <span className="text-xl font-black bg-gradient-to-r from-teal-600 to-cyan-600
-        dark:from-teal-400 dark:to-cyan-400 bg-clip-text text-transparent">
-        Nicoman Tourism
-      </span>
-      <span className="text-xs text-gray-400 dark:text-gray-500 tracking-widest uppercase">
-        Loading…
-      </span>
-    </div>
-  </div>
-);
 
 // ─── Fallback while lazy-loaded page chunks download ─────────────────────────
 const PageLoader = () => (
@@ -110,13 +84,22 @@ function AppRoutes() {
 
 // ─── Inner app — has access to AuthContext ────────────────────────────────────
 function AppInner() {
-  const { loading } = useAuth();
   const location = useLocation();
   const isResetPasswordPage = location.pathname === '/reset-password';
 
-  // While Supabase resolves the stored session, show the branded splash.
-  // This blocks the blank-body flash that happens because auth state is async.
-  if (loading) return <AuthSplash />;
+  // Pre-warm Vercel serverless /api once per browser session (DB-free, 0 Supabase cost)
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem('nicoman_api_warmed')) {
+        sessionStorage.setItem('nicoman_api_warmed', '1');
+        fetch('/api/ping', { keepalive: true }).catch(() => {});
+      }
+    } catch {
+      fetch('/api/ping', { keepalive: true }).catch(() => {});
+    }
+  }, []);
+
+  // Public routes render immediately; RequireAuth / RequireRole handle loading spinners for protected routes.
 
   if (isResetPasswordPage) {
     return (

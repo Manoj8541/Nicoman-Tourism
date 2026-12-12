@@ -5,24 +5,31 @@ const HeroSection = () => {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch((error) => {
-        console.log('Video autoplay failed:', error);
-      });
+    const video = videoRef.current;
+    if (!video) return;
+    // Ensure poster/video recovers cleanly after client-side route transitions
+    if (video.readyState === 0) {
+      video.load();
     }
+    video.play().catch((error) => {
+      console.log('Video autoplay failed:', error);
+    });
   }, []);
 
   return (
     <section className="relative h-screen flex flex-col">
       {/* Video Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
+      <div
+        className="absolute inset-0 z-0 overflow-hidden bg-cover bg-center"
+        style={{ backgroundImage: 'url(/island.jpg)' }}
+      >
         <video
           ref={videoRef}
           autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           poster="/island.jpg"
           className="absolute w-full h-full object-cover scale-105 brightness-110 contrast-105"
         >

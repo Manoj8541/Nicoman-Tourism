@@ -3,8 +3,8 @@ const rateLimitMap = new Map();
 
 export const createRateLimiter = ({ windowMs = 60 * 1000, max = 60, message = 'Too many requests, please try again shortly.' } = {}) => {
   return (req, res, next) => {
-    // Skip rate limiting for health pings & webhooks
-    if (req.path === '/api/health' || req.path === '/api/webhooks/resend-inbound' || req.path === '/health') {
+    // Skip rate limiting for health/warm pings & webhooks
+    if (req.path === '/api/health' || req.path === '/api/ping' || req.path === '/api/webhooks/resend-inbound' || req.path === '/health' || req.path === '/ping') {
       return next();
     }
 

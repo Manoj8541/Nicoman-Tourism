@@ -98,6 +98,19 @@ const isVideoAboutAndaman = (title = '', desc = '') => {
   return ANDAMAN_CORE_IDENTIFIERS.some((kw) => t.includes(kw) || d.includes(kw));
 };
 
+const YOUTUBE_FETCH_TIMEOUT_MS = 6500;
+
+async function fetchJsonWithTimeout(url, timeoutMs = YOUTUBE_FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Fetch and filter live Andaman tourism vlogs from YouTube Data API v3 with 2-hour cache.
  * Returns null if API key is missing or live fetch produced an error, allowing DB/seed fallback.
@@ -119,42 +132,44 @@ export async function searchYouTubeVlogs({ query, category }) {
     else if (category && CATEGORY_SEARCH_QUERIES[category]) searchQueryString = CATEGORY_SEARCH_QUERIES[category];
 
     const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(searchQueryString)}&type=video&maxResults=16&key=${apiKey}`;
-    const searchRes = await fetch(searchUrl);
-    const searchData = await searchRes.json();
+    const searchData = await fetchJsonWithTimeout(searchUrl);
 
     if (!searchData.items || searchData.items.length === 0) return null;
 
     const videoIds = searchData.items.map((i) => i.id?.videoId).filter(Boolean).join(',');
     const channelIds = [...new Set(searchData.items.map((i) => i.snippet?.channelId).filter(Boolean))].join(',');
 
+    const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${videoIds}&key=${apiKey}`;
+    const channelsPromise = channelIds
+      ? fetchJsonWithTimeout(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${channelIds}&key=${apiKey}`).catch((e) => {
+          console.warn('[server] Channel avatars fetch notice:', e.message);
+          return null;
+        })
+      : Promise.resolve(null);
+
+    const [chData, detailData] = await Promise.all([
+      channelsPromise,
+      fetchJsonWithTimeout(detailUrl),
+    ]);
+
     const channelAvatars = {};
     const channelSubscribers = {};
-    if (channelIds) {
-      try {
-        const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${channelIds}&key=${apiKey}`);
-        const chData = await chRes.json();
-        (chData.items || []).forEach((ch) => {
-          const avatar = ch.snippet?.thumbnails?.medium?.url || ch.snippet?.thumbnails?.default?.url || '';
-          channelAvatars[ch.id] = avatar;
-          if (avatar) CHANNEL_AVATAR_CACHE.set(ch.id, avatar);
-          const rawSubs = parseInt(ch.statistics?.subscriberCount || '0', 10);
-          channelSubscribers[ch.id] =
-            rawSubs >= 1000000
-              ? `${(rawSubs / 1000000).toFixed(1).replace(/\.0$/, '')}M subscribers`
-              : rawSubs >= 1000
-                ? `${(rawSubs / 1000).toFixed(0)}K subscribers`
-                : rawSubs > 0
-                  ? `${rawSubs.toLocaleString()} subscribers`
-                  : 'Verified Creator';
-        });
-      } catch (e) {
-        console.warn('[server] Channel avatars fetch notice:', e.message);
-      }
+    if (chData?.items) {
+      chData.items.forEach((ch) => {
+        const avatar = ch.snippet?.thumbnails?.medium?.url || ch.snippet?.thumbnails?.default?.url || '';
+        channelAvatars[ch.id] = avatar;
+        if (avatar) CHANNEL_AVATAR_CACHE.set(ch.id, avatar);
+        const rawSubs = parseInt(ch.statistics?.subscriberCount || '0', 10);
+        channelSubscribers[ch.id] =
+          rawSubs >= 1000000
+            ? `${(rawSubs / 1000000).toFixed(1).replace(/\.0$/, '')}M subscribers`
+            : rawSubs >= 1000
+              ? `${(rawSubs / 1000).toFixed(0)}K subscribers`
+              : rawSubs > 0
+                ? `${rawSubs.toLocaleString()} subscribers`
+                : 'Verified Creator';
+      });
     }
-
-    const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${videoIds}&key=${apiKey}`;
-    const detailRes = await fetch(detailUrl);
-    const detailData = await detailRes.json();
 
     const liveVideos = (detailData.items || []).map((item, idx) => {
       const rawViews = parseInt(item.statistics?.viewCount || '0', 10);

@@ -4,6 +4,12 @@ import { writeLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
+// ── Lightweight DB-Free Pre-Warm Ping ────────────────────────────────────────
+router.get('/ping', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(200).json({ ok: true, timestamp: new Date().toISOString() });
+});
+
 // ── Health Ping ─────────────────────────────────────────────────────────────
 router.get('/health', async (req, res) => {
   if (!supabase) {

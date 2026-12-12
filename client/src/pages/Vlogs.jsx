@@ -267,10 +267,9 @@ const Vlogs = () => {
 
     setLoading(true);
     try {
-      let url = '/api/vlogs?_t=' + Date.now();
-      if (trimmed) {
-        url += `&q=${encodeURIComponent(trimmed)}`;
-      }
+      const url = trimmed
+        ? `/api/vlogs?q=${encodeURIComponent(trimmed)}&_t=${Date.now()}`
+        : '/api/vlogs';
       const { data } = await axios.get(url);
       if (Array.isArray(data)) {
         setVlogs(data);

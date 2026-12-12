@@ -6,7 +6,12 @@
 
 let transformersModulePromise = null;
 let sentimentPipelinePromise = null;
+let sentimentPipelineReady = false;
 let intentPipelinePromise = null;
+
+export function isSentimentPipelineReady() {
+  return sentimentPipelineReady;
+}
 
 // ─── Lazy load the transformers module ────────────────────────────────────────
 async function getTransformers() {
@@ -36,13 +41,16 @@ export async function loadSentimentPipeline() {
   if (!sentimentPipelinePromise) {
     sentimentPipelinePromise = (async () => {
       const { pipeline } = await getTransformers();
-      return pipeline(
+      const pipe = await pipeline(
         'sentiment-analysis',
         'Xenova/distilbert-base-uncased-finetuned-sst-2-english',
         { quantized: true }
       );
+      sentimentPipelineReady = true;
+      return pipe;
     })().catch(err => {
       sentimentPipelinePromise = null;
+      sentimentPipelineReady = false;
       console.warn('[aiModels] Sentiment model load failed:', err?.message || err);
       throw err;
     });
@@ -79,10 +87,10 @@ function withTimeout(promise, ms = 8000) {
 
 // ─── Classify a piece of feedback text as positive/negative/neutral ───────────
 // Returns: 'positive' | 'negative' | 'neutral' | null (on failure)
-export async function classifySentiment(text) {
+export async function classifySentiment(text, timeoutMs = 8000) {
   if (!text?.trim()) return null;
   try {
-    const classifier = await withTimeout(loadSentimentPipeline(), 8000);
+    const classifier = await withTimeout(loadSentimentPipeline(), timeoutMs);
     const result = await classifier(text.slice(0, 512));
     if (!result || !result[0]) return null;
     const { label, score } = result[0];

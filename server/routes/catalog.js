@@ -35,28 +35,39 @@ async function fetchCatalogWithFallback({ table, fallback, orderBy, ascending = 
   return fallback;
 }
 
+// ── Public Edge Cache Helper (Never used on admin/user/auth routes) ──────────
+function setPublicEdgeCache(res, sMaxAge = 60, swr = 300) {
+  res.setHeader('Cache-Control', `public, s-maxage=${sMaxAge}, stale-while-revalidate=${swr}`);
+}
+
 // ── Public Catalog Routes ─────────────────────────────────────────────────────
 router.get('/tourist-places', async (_req, res) => {
+  setPublicEdgeCache(res, 60, 300);
   res.json(await fetchCatalogWithFallback({ table: 'tourist_places', fallback: touristPlaces }));
 });
 
 router.get('/hotels', async (_req, res) => {
+  setPublicEdgeCache(res, 60, 300);
   res.json(await fetchCatalogWithFallback({ table: 'hotels', fallback: hotels }));
 });
 
 router.get('/ship-routes', async (_req, res) => {
+  setPublicEdgeCache(res, 60, 300);
   res.json(await fetchCatalogWithFallback({ table: 'ship_routes', fallback: shipRoutes, orderBy: 'distance', ascending: true }));
 });
 
 router.get('/ship-schedule', async (_req, res) => {
+  setPublicEdgeCache(res, 60, 300);
   res.json(await fetchCatalogWithFallback({ table: 'ship_schedule', fallback: shipSchedule }));
 });
 
 router.get('/rentals', async (_req, res) => {
+  setPublicEdgeCache(res, 60, 300);
   res.json(await fetchCatalogWithFallback({ table: 'rentals', fallback: islandRentals, orderBy: 'id', ascending: true }));
 });
 
 router.get('/rental-stations', async (req, res) => {
+  setPublicEdgeCache(res, 60, 300);
   const { island } = req.query;
   let stations = await fetchCatalogWithFallback({ table: 'rental_stations', fallback: rentalStationsStore });
   if (island && island !== 'all') {
@@ -76,10 +87,16 @@ router.get('/vlogs', async (req, res) => {
 
   const liveVlogs = await searchYouTubeVlogs({ query, category });
   if (liveVlogs !== null) {
+    if (!query && !category) {
+      setPublicEdgeCache(res, 3600, 7200);
+    } else {
+      res.setHeader('Cache-Control', 'no-store');
+    }
     return res.json(liveVlogs);
   }
 
   if (query) {
+    setPublicEdgeCache(res, 300, 600);
     return res.json(filterStaticVlogs(query));
   }
 
@@ -89,6 +106,7 @@ router.get('/vlogs', async (req, res) => {
     orderBy: 'id',
     ascending: true,
   });
+  setPublicEdgeCache(res, 300, 600);
   res.json(dbOrSeed);
 });
 
@@ -117,6 +135,7 @@ router.get('/avatar-proxy', async (req, res) => {
 
 // ── Public Feedback Routes ────────────────────────────────────────────────────
 router.get('/feedback', async (_req, res) => {
+  setPublicEdgeCache(res, 15, 60);
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -155,22 +174,29 @@ router.post('/feedback', writeLimiter, async (req, res) => {
   if (supabase) {
     try {
       const allowedSentiments = ['positive', 'negative', 'neutral'];
-      const safeSentiment = allowedSentiments.includes(sentiment) ? sentiment : null;
+      const numericRating = parseInt(rating, 10) || 0;
+      const fallbackSentiment = numericRating >= 4 ? 'positive' : (numericRating > 0 && numericRating <= 2 ? 'negative' : 'neutral');
+      const safeSentiment = allowedSentiments.includes(sentiment) ? sentiment : fallbackSentiment;
       const { data, error } = await supabase.from('feedback').insert([{
         user_id: authUserId,
         name,
         email,
-        rating: parseInt(rating, 10) || 0,
+        rating: numericRating,
         message,
         sentiment: safeSentiment,
         avatar_url: avatar_url || null,
       }]).select().single();
 
-      if (!error && data) {
+      if (error) {
+        console.error('[feedback] DB insert error:', error.message);
+        return res.status(500).json({ error: error.message });
+      }
+      if (data) {
         return res.json({ success: true, message: 'Thank you for your feedback!', data });
       }
     } catch (e) {
       console.error('[feedback]', e.message);
+      return res.status(500).json({ error: 'Failed to save feedback' });
     }
   }
   res.json({ success: true, message: 'Thank you for your feedback!' });

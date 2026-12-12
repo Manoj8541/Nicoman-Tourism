@@ -459,8 +459,9 @@
         }
       }, 120);
 
-      // When the browser & React bundle finish loading
-      window.addEventListener('load', () => {
+      // Dismiss intro loader once DOM + module scripts are ready (never block on slow video/external CSS)
+      function hideLoader() {
+        if (appLoaded) return;
         appLoaded = true;
         clearInterval(counterTimer);
         clearInterval(factTimer);
@@ -468,7 +469,7 @@
         if (factEl) factEl.textContent = "Welcome to Andaman & Nicobar Paradise ✨";
         if (percentEl) percentEl.textContent = "100%";
         if (barEl) {
-          barEl.style.transition = 'width 0.3s ease';
+          barEl.style.transition = 'width 0.25s ease';
           barEl.style.width = '100%';
         }
 
@@ -477,10 +478,20 @@
             loader.classList.add('hidden');
             setTimeout(() => {
               loader.style.display = 'none';
-            }, 800);
+            }, 500);
           }
-        }, 350);
-      });
+        }, 120);
+      }
+
+      if (document.readyState === 'interactive' || document.readyState === 'complete') {
+        requestAnimationFrame(hideLoader);
+      } else {
+        document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
+        window.addEventListener('load', hideLoader, { once: true });
+      }
+
+      // Safety cap so first-time visitors are never trapped on the intro overlay
+      setTimeout(hideLoader, 2500);
     })();
   </script>
 </body>

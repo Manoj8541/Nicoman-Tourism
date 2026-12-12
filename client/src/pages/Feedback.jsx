@@ -5,7 +5,7 @@ import { FaStar, FaPaperPlane, FaQuoteLeft, FaLock, FaTrash, FaUser, FaTimes } f
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { loadSentimentPipeline, classifySentiment } from '../lib/aiModels';
+import { loadSentimentPipeline, classifySentiment, isSentimentPipelineReady } from '../lib/aiModels';
 
 // SVG spinner — no emoji
 const Spinner = ({ className = 'w-4 h-4 text-white' }) => (
@@ -126,12 +126,14 @@ const Feedback = () => {
     }
     setIsSubmitting(true);
 
-    // 1. Silent sentiment classification
+    // 1. Run AI sentiment inline ONLY if the pipeline is already warmed in memory (never block 8s on 1st visit)
     let sentiment = null;
-    try {
-      sentiment = await classifySentiment(formData.message);
-    } catch {
-      sentiment = null;
+    if (isSentimentPipelineReady()) {
+      try {
+        sentiment = await classifySentiment(formData.message, 1500);
+      } catch {
+        sentiment = null;
+      }
     }
 
     // Avatar from profile or OAuth metadata
@@ -173,8 +175,10 @@ const Feedback = () => {
       setRating(0);
       setHoverRating(0);
 
-      // Refresh in background to sync server ID
-      fetchFeedbacks();
+      // Refresh only if server didn't return the persisted row
+      if (!res.data?.data?.id) {
+        fetchFeedbacks();
+      }
     } catch (error) {
       toast.error('Failed to submit feedback. Please try again.');
     } finally {
