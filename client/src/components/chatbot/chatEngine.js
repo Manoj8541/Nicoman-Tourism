@@ -481,7 +481,7 @@ export async function routeQueryToResponse(messageText, intent = null, chatConte
 
   if (q.includes('contact') || q.includes('support') || q.includes('email') || q.includes('help desk')) {
     return {
-      replyText: `📞 **Customer Support:**\n\nYou can reach our assistance team directly:\n• **Email:** nicomantourism.myth520@silomails.com\n• **Support Form:** Submit a ticket on our [Contact Us](/contact) page.\n\nOur system supports two-way verified email ticketing via Resend and Svix webhooks.`,
+      replyText: `📞 **Customer Support:**\n\nYou can reach our assistance team directly:\n• **Email:** nicomantourism@example.com\n• **Support Form:** Submit a ticket on our [Contact Us](/contact) page.\n\nOur system supports two-way verified email ticketing via Resend and Svix webhooks.`,
       updatedContext,
     };
   }

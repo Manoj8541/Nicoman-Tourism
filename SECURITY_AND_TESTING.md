@@ -30,7 +30,7 @@ The Nicoman Tourism engineering suite utilizes **Vitest 2.1.9** with **JSDOM** a
 | Test Suite | File | Tests | Target Subsystem | Assertions & Behaviors Verified |
 | :--- | :--- | :---: | :--- | :--- |
 | **Concurrency & Collisions** | [`conflictDetection.test.js`](Nicoman-Tourism/client/src/tests/conflictDetection.test.js) | 3 | Booking Engine (`server/routes/admin.js`) | • Unit identifier parsing (`FRY-S12-ANI`, `HTL-101-102-ANI`).<br/>• Overlapping date collision rejection (`HTTP 409 Conflict`).<br/>• Non-overlapping date and vacant unit allocation pass. |
-| **DDoS Rate Limiting** | [`rateLimiter.test.js`](Nicoman-Tourism/client/src/tests/rateLimiter.test.js) | 3 | Security Middleware (`server/middleware/rateLimiter.js`) | • Interception of request floods beyond limit (`HTTP 429`).<br/>• Transmission of `X-RateLimit-*` and `Retry-After` headers.<br/>• Health check `/api/health` whitelist bypass for keep-alive pings. |
+| **DDoS Rate Limiting** | [`rateLimiter.test.js`](Nicoman-Tourism/client/src/tests/rateLimiter.test.js) | 3 | Security Middleware (`server/middleware/rateLimiter.js`) | • Interception of request floods beyond limit (`HTTP 429`).<br/>• Transmission of `X-RateLimit-*` and `Retry-After` headers.<br/>• Health/warm check (`/api/health`, `/api/ping`) whitelist bypass for keep-alive and session pre-warm pings. |
 | **On-Device AI Fallbacks** | [`aiModels.test.js`](Nicoman-Tourism/client/src/tests/aiModels.test.js) | 3 | Machine Learning (`client/src/lib/aiModels.js`) | • Xenova ONNX pipeline classification (`POSITIVE`, `NEGATIVE`).<br/>• Confidence scoring thresholds and neutral categorizations.<br/>• Zero-crash offline fallback when CDN or WASM cache is blocked. |
 | **Role-Based Guards (RBAC)** | [`RequireRole.test.jsx`](Nicoman-Tourism/client/src/tests/RequireRole.test.jsx) | 4 | Router Security (`client/src/components/RequireRole.jsx`) | • Redirection to 401 Unauthorized for regular users.<br/>• Non-blocking zero-flash loading state while auth resolves.<br/>• Unrestricted access grant for authenticated `admin` and `superadmin`. |
 | **Terminal Protection** | [`AdminShield.test.jsx`](Nicoman-Tourism/client/src/tests/AdminShield.test.jsx) | 5 | NIST Security (`client/src/components/admin/AdminShield.jsx`) | • Automatic session lockdown upon 10-minute inactivity timer.<br/>• `localStorage` persistence across browser refresh (F5 immunity).<br/>• Rejection of invalid passwords during unlock attempts.<br/>• Supabase `signInWithPassword` credential re-verification.<br/>• 1-click preview resume for `demo_admin` portfolio reviewers. |
@@ -103,7 +103,7 @@ flowchart TD
 | **Abandoned Terminal Access** | Dormant Admin Sessions | **Inactivity Auto-Logout** | Prolonged inactivity past 25 minutes (`INACTIVITY_LOGOUT_MS = 1,500,000`) completely invalidates the Supabase session, purges local tokens, and redirects to `/auth`. |
 | **Credential-Free Demonstration** | Public Reviewers / Recruiters | **Demo Admin Simulation** | Dedicated `demo_admin` role unlocks the dashboard via 1-click preview without exposing live passwords, while write mutations are safely simulated without touching the database. |
 | **DDoS / HTTP Flooding** | Serverless Endpoints | **In-Memory Rate Limiter** | Sliding-window IP tracker restricts clients to 100 requests per 15-minute window with `Retry-After` and `X-RateLimit-*` response headers. |
-| **Database Sleep / Inactivity Purge** | PostgreSQL Instance | **Automated GitHub Actions Cron** | Scheduled workflow (`.github/workflows/keep-alive.yml`) queries `/api/health` every 4 days, executing a real database query to reset Supabase's 7-day inactivity pause. |
+| **Database Sleep / Inactivity Purge** | PostgreSQL Instance | **Automated GitHub Actions Cron & DB-Free Warm Ping** | Scheduled workflow (`.github/workflows/keep-alive.yml`) queries `/api/health` every 4 days, executing a real database query to reset Supabase's 7-day inactivity pause, while `/api/ping` provides a DB-free serverless pre-warm (`0` database queries) once per visitor session. |
 | **Cross-Origin Scraping & CSRF** | Express API | **Strict CORS Policy** | Origin validation permits only production domain (`nicoman-tourism.vercel.app`), local development hosts, and verified Vercel preview branches; all unauthorized origins are terminated. |
 | **Webhook Forgery / Replay Attacks** | Inbound Email Processing | **Svix Cryptographic Signatures** | Resend inbound webhooks require valid `svix-id`, `svix-timestamp`, and `svix-signature` HMAC tokens verified against `RESEND_WEBHOOK_SECRET`. |
 | **Automated Credential Stuffing** | Registration & Auth | **Cloudflare Turnstile** | CAPTCHA-less interactive bot validation validates invisible client tokens against Cloudflare's `/siteverify` backend before account creation occurs. |
@@ -157,11 +157,16 @@ The architecture leverages Vercel's global edge network and browser storage to m
 
 ### 4.1 Caching & Header Rules (`vercel.json`)
 
-* **Immutable Fingerprinted Assets (`/assets/(.*)`):**
+* **Immutable Fingerprinted Assets (`/assets/(.*)` and `/book/assets/(.*)`):**
   ```http
   Cache-Control: public, max-age=31536000, immutable
   ```
   Vite-generated CSS, JS, and font chunks with SHA-256 content hashes are cached permanently on client devices and edge nodes, eliminating re-validation latency on subsequent visits.
+* **Static Public Media (`/(.*\.(?:webp|jpg|jpeg|png|gif|svg|ico|mp4|webm))`):**
+  ```http
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  ```
+  Compressed images, icons, and hero media are cached at the edge and browser for 7 days with 24-hour background revalidation.
 * **Security Headers on All Routes (`/(.*)`):**
   * `X-Content-Type-Options: nosniff` — Prevents MIME-type sniffing.
   * `X-Frame-Options: DENY` — Immunizes application against clickjacking in external iframes.
@@ -178,6 +183,17 @@ The deployment leverages edge rewrites to unite two independent Single Page Appl
 /book/(.*)     ──► Booking Static Assets (/book/$1)
 /(.*)          ──► Main Client SPA (/index.html)
 ```
+
+### 4.3 API Edge Caching & Tenant Isolation Boundaries
+
+Edge caching (`s-maxage` + `stale-while-revalidate`) is strictly isolated to public, non-personalized `GET` routes in `server/routes/catalog.js` so no privileged or per-user data can ever be cached at shared CDN nodes:
+
+| Route Scope | Cache Policy | Security & Consistency Rationale |
+| :--- | :--- | :--- |
+| Public Catalogs (`/api/hotels`, `/api/tourist-places`, `/api/ship-routes`, `/api/ship-schedule`, `/api/rentals`, `/api/rental-stations`) | `public, s-maxage=60, stale-while-revalidate=300` | Identical public data for all visitors; reduces repeated Supabase Free Tier reads. |
+| Default Vlogs Feed (`/api/vlogs` with empty query) | `public, s-maxage=3600, stale-while-revalidate=7200` | Preserves YouTube Data API v3 quota across visitors without serving stale data on live searches. |
+| Public Feedback List (`GET /api/feedback`) | `public, s-maxage=15, stale-while-revalidate=60` | Short-lived edge buffer balancing fast first-load rendering with fresh review visibility. |
+| Search-Parameterized Vlogs (`/api/vlogs?q=...`), Pre-Warm (`/api/ping`), Admin (`/api/admin/*`), User (`/api/user/*`), & All Mutations | `no-store` / Uncached | Guarantees live search freshness, strict JWT verification on every request, and zero cross-tenant cache leakage. |
 
 ---
 

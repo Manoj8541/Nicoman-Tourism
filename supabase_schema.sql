@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS public.deleted_profiles (
   phone TEXT,
   role TEXT DEFAULT 'user',
   avatar_url TEXT,
+  avatar_path TEXT,
   deletion_reason TEXT,
   deleted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   scheduled_purge_at TIMESTAMPTZ NOT NULL DEFAULT (now() + INTERVAL '30 days'),
@@ -658,11 +659,11 @@ CREATE TABLE IF NOT EXISTS public.rental_stations (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ── 4. Rental Bookings Table (Cascades on User Permanent Account Deletion) ─────
+-- ── 4. Rental Bookings Table (Preserved on soft-delete via ON DELETE SET NULL) ─
 CREATE TABLE IF NOT EXISTS public.rental_bookings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_ref TEXT UNIQUE NOT NULL,
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   station_id TEXT NOT NULL REFERENCES public.rental_stations(id) ON DELETE CASCADE,
   station_name TEXT NOT NULL,
   island TEXT NOT NULL,
@@ -917,6 +918,64 @@ ADD COLUMN IF NOT EXISTS maintenance_reason TEXT DEFAULT '',
 ADD COLUMN IF NOT EXISTS closed_dates TEXT[] DEFAULT ARRAY[]::TEXT[];
 ALTER TABLE public.rental_stations
 ALTER COLUMN closed_dates TYPE TEXT[] USING closed_dates::TEXT[];
+
+-- ==============================================================================
+--  30-DAY ACCOUNT RECOVERY VAULT & PERFORMANCE INDEXES MIGRATION
+-- ==============================================================================
+DO $$
+DECLARE
+  fk_name text;
+BEGIN
+  SELECT tc.constraint_name INTO fk_name
+  FROM information_schema.table_constraints tc
+  JOIN information_schema.key_column_usage kcu
+    ON tc.constraint_name = kcu.constraint_name
+   AND tc.table_schema = kcu.table_schema
+  WHERE tc.table_schema = 'public'
+    AND tc.table_name = 'rental_bookings'
+    AND tc.constraint_type = 'FOREIGN KEY'
+    AND kcu.column_name = 'user_id'
+  LIMIT 1;
+
+  IF fk_name IS NOT NULL THEN
+    EXECUTE format('ALTER TABLE public.rental_bookings DROP CONSTRAINT %I', fk_name);
+  END IF;
+
+  ALTER TABLE public.rental_bookings
+    ADD CONSTRAINT rental_bookings_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+END $$;
+
+ALTER TABLE public.deleted_profiles
+  ADD COLUMN IF NOT EXISTS avatar_path TEXT;
+
+ALTER TABLE public.feedback
+  ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT false;
+
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles (lower(email));
+CREATE INDEX IF NOT EXISTS idx_deleted_profiles_user_id ON public.deleted_profiles (user_id);
+CREATE INDEX IF NOT EXISTS idx_deleted_profiles_email ON public.deleted_profiles (lower(email));
+CREATE INDEX IF NOT EXISTS idx_deleted_profiles_purge_at ON public.deleted_profiles (scheduled_purge_at);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON public.bookings (user_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_guest_email ON public.bookings (lower(guest_email));
+CREATE INDEX IF NOT EXISTS idx_bookings_created_at ON public.bookings (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_ferry_bookings_user_id ON public.ferry_bookings (user_id);
+CREATE INDEX IF NOT EXISTS idx_ferry_bookings_passenger_email ON public.ferry_bookings (lower(passenger_email));
+CREATE INDEX IF NOT EXISTS idx_ferry_bookings_created_at ON public.ferry_bookings (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_rental_bookings_user_id ON public.rental_bookings (user_id);
+CREATE INDEX IF NOT EXISTS idx_rental_bookings_driver_email ON public.rental_bookings (lower(driver_email));
+CREATE INDEX IF NOT EXISTS idx_rental_bookings_created_at ON public.rental_bookings (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_customer_queries_user_id ON public.customer_queries (user_id);
+CREATE INDEX IF NOT EXISTS idx_customer_queries_email ON public.customer_queries (lower(email));
+CREATE INDEX IF NOT EXISTS idx_customer_queries_created_at ON public.customer_queries (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_query_messages_query_id ON public.query_messages (query_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_user_id ON public.feedback (user_id);
+CREATE INDEX IF NOT EXISTS idx_feedback_created_at ON public.feedback (created_at DESC);
 
 -- ==============================================================================
 --  Your database is fully provisioned with tables, RLS, triggers & seed data.

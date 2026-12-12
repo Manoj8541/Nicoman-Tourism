@@ -2,7 +2,7 @@
 // YouTube-style dynamic video vlogs & travel guide hub for Andaman & Nicobar Islands.
 // Real YouTube Data API v3 integration with genuine creator avatars and strict Andaman tourism filtering.
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -191,6 +191,62 @@ const ChannelAvatar = ({ channel = 'Traveler', avatarUrl, size = 'w-9 h-9', text
   );
 };
 
+const BASE_VLOG_SUGGESTIONS = [
+  'Andaman Islands complete travel guide',
+  'Radhanagar Beach Havelock sunset',
+  'Cellular Jail Port Blair light and sound show',
+  'Elephant Beach Havelock snorkeling & sea walk',
+  'Port Blair to Havelock Makruzz ferry guide',
+  'Neil Island Bharatpur & Laxmanpur Beach',
+  'Baratang Island limestone caves & mud volcano',
+  'Ross Island Port Blair colonial ruins',
+  'Havelock Island scuba diving experience',
+  'Andaman 5 days budget tour itinerary',
+  'Andaman 7 days complete trip plan',
+  'Best seafood & cafes in Havelock Island',
+  'Havelock scooter & bike rental tips',
+  'Best time to visit Andaman & Nicobar',
+  'North Bay Island coral reef & glass bottom boat',
+  'Chidiya Tapu sunset point Port Blair',
+  'Kalapathar Beach Havelock sunrise',
+  'Diglipur Ross and Smith Island',
+  'Wandoor Beach & Jolly Buoy Island permit',
+  'Andaman honeymoon resorts & beach stays',
+  'Andaman family vacation travel vlog',
+  'Andaman water sports prices & packages',
+  'Port Blair local street food tour',
+  'Neil Island cycling & scooty ride',
+  'Andaman ferry booking tips Green Ocean Nautika',
+  'Andaman solo backpacking budget guide',
+  'Corbyn Cove Beach Port Blair',
+  'Mount Harriet National Park trek',
+  'Andaman monsoon vs winter season guide',
+  'Andaman airport to jetty transfer guide',
+];
+
+const ISLAND_PAIRINGS = [
+  { key: 'havelock', label: 'Havelock Island' },
+  { key: 'swaraj', label: 'Swaraj Dweep (Havelock)' },
+  { key: 'neil', label: 'Neil Island' },
+  { key: 'shaheed', label: 'Shaheed Dweep (Neil)' },
+  { key: 'port blair', label: 'Port Blair' },
+  { key: 'baratang', label: 'Baratang Island' },
+  { key: 'ross', label: 'Ross Island' },
+  { key: 'diglipur', label: 'Diglipur' },
+  { key: 'radhanagar', label: 'Radhanagar Beach' },
+  { key: 'elephant', label: 'Elephant Beach' },
+  { key: 'cellular', label: 'Cellular Jail' },
+  { key: 'andaman', label: 'Andaman' },
+];
+
+const PAIRING_TEMPLATES = [
+  'travel vlog',
+  'best beaches & spots',
+  'scuba diving & snorkeling',
+  'ferry & transport guide',
+  'food & budget tips',
+];
+
 // ── Browser Session Cache (Prevents Quota Burn & Accelerates Page Switches) ──
 const CACHE_KEY_PREFIX = 'nicoman_vlogs_v3_';
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
@@ -222,6 +278,9 @@ const Vlogs = () => {
   const [isSearchingLive, setIsSearchingLive] = useState(false);
   const [searchInput, setSearchInput] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
+  const searchBoxRef = useRef(null);
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'liked'
   const [activeVlog, setActiveVlog] = useState(null);
   const [likedVlogsMap, setLikedVlogsMap] = useState({});
@@ -307,10 +366,11 @@ const Vlogs = () => {
   }, [user]);
 
   // Explicit Search submission (Search button click or Enter key ONLY — no auto-search on typing)
-  const handleSearchSubmit = async (e) => {
-    if (e) e.preventDefault();
-    const trimmed = searchInput.trim();
+  const executeSearch = async (queryText) => {
+    const trimmed = (queryText || '').trim();
     if (!trimmed) return;
+    setShowSuggestions(false);
+    setActiveSuggestionIdx(-1);
     setActiveFilter('all');
     setAppliedQuery(trimmed);
     setIsSearchingLive(true);
@@ -321,13 +381,87 @@ const Vlogs = () => {
     }
   };
 
+  const handleSearchSubmit = async (e) => {
+    if (e) e.preventDefault();
+    if (activeSuggestionIdx >= 0 && suggestions[activeSuggestionIdx]) {
+      const picked = suggestions[activeSuggestionIdx];
+      setSearchInput(picked);
+      await executeSearch(picked);
+      return;
+    }
+    await executeSearch(searchInput);
+  };
+
   // Clear search input and restore default live feed
   const handleClearSearch = () => {
     setSearchInput('');
     setAppliedQuery('');
+    setShowSuggestions(false);
+    setActiveSuggestionIdx(-1);
     setIsSearchingLive(false);
     fetchVlogs('');
   };
+
+  // Close suggestions dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+        setActiveSuggestionIdx(-1);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Build up to 5 YouTube-style Andaman search suggestions locally (0 API quota, 0 maintenance)
+  const suggestions = useMemo(() => {
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return [];
+
+    const pool = new Set(BASE_VLOG_SUGGESTIONS);
+    [...vlogs, ...FALLBACK_VLOGS].forEach((v) => {
+      if (v.title) pool.add(v.title.split('|')[0].trim());
+      if (v.island && v.island !== 'All Islands') pool.add(`${v.island} travel guide`);
+      if (v.channel) pool.add(`${v.channel} Andaman`);
+      if (Array.isArray(v.tags)) v.tags.forEach((t) => pool.add(`${t} Andaman`));
+    });
+
+    ISLAND_PAIRINGS.forEach(({ key, label }) => {
+      if (key.includes(q) || q.includes(key)) {
+        PAIRING_TEMPLATES.forEach((tpl) => pool.add(`${label} ${tpl}`));
+      }
+    });
+
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (const item of pool) {
+      const lower = item.toLowerCase();
+      if (lower === q) continue;
+      const matchesAll = tokens.every((tk) => lower.includes(tk));
+      if (!matchesAll) continue;
+
+      let score = 3;
+      if (lower.startsWith(q)) score = 0;
+      else if (lower.split(/\s+/).some((w) => w.startsWith(q))) score = 1;
+      else if (lower.includes(q)) score = 2;
+
+      scored.push({ text: item, score, len: item.length });
+    }
+
+    scored.sort((a, b) => a.score - b.score || a.len - b.len);
+    const unique = [];
+    const seen = new Set();
+    for (const s of scored) {
+      const k = s.text.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        unique.push(s.text);
+        if (unique.length >= 5) break;
+      }
+    }
+    return unique;
+  }, [searchInput, vlogs]);
 
   // Saved liked vlogs list
   const likedList = useMemo(() => Object.values(likedVlogsMap), [likedVlogsMap]);
@@ -451,8 +585,8 @@ const Vlogs = () => {
           </motion.div>
         ) : (
           <>
-            {/* ── YouTube-Style Live Search Bar with Mandatory Search Button ── */}
-            <div className="max-w-3xl mx-auto mb-6">
+            {/* ── YouTube-Style Live Search Bar with Auto-Suggestions & Search Button ── */}
+            <div className="max-w-3xl mx-auto mb-6 relative z-30" ref={searchBoxRef}>
               <form
                 onSubmit={handleSearchSubmit}
                 className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/60 dark:border-gray-700/60 p-1.5 flex items-center gap-2"
@@ -463,9 +597,29 @@ const Vlogs = () => {
                 <input
                   type="text"
                   value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
+                  onFocus={() => setShowSuggestions(true)}
+                  onChange={(e) => {
+                    setSearchInput(e.target.value);
+                    setShowSuggestions(true);
+                    setActiveSuggestionIdx(-1);
+                  }}
+                  onKeyDown={(e) => {
+                    if (!showSuggestions || suggestions.length === 0) return;
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setActiveSuggestionIdx((prev) => (prev + 1) % suggestions.length);
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setActiveSuggestionIdx((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+                    } else if (e.key === 'Escape') {
+                      setShowSuggestions(false);
+                      setActiveSuggestionIdx(-1);
+                    }
+                  }}
                   placeholder="Search Andaman vlogs by topic, creator, beach, food, or scuba..."
                   className="w-full py-2 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 text-sm font-medium focus:outline-none"
+                  aria-autocomplete="list"
+                  aria-expanded={showSuggestions && suggestions.length > 0}
                 />
                 {searchInput && (
                   <button
@@ -490,6 +644,56 @@ const Vlogs = () => {
                   <span>Search</span>
                 </button>
               </form>
+
+              <AnimatePresence>
+                {showSuggestions && suggestions.length > 0 && (
+                  <motion.ul
+                    initial={{ opacity: 0, y: -6, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.99 }}
+                    transition={{ duration: 0.15 }}
+                    role="listbox"
+                    className="absolute left-0 right-0 top-full mt-2 bg-white/95 dark:bg-gray-800/95 rounded-2xl shadow-2xl border border-gray-200/80 dark:border-gray-700/80 p-1.5 z-50 backdrop-blur-2xl overflow-hidden"
+                  >
+                    {suggestions.map((item, idx) => {
+                      const isActive = idx === activeSuggestionIdx;
+                      return (
+                        <li key={item} role="option" aria-selected={isActive}>
+                          <button
+                            type="button"
+                            onMouseEnter={() => setActiveSuggestionIdx(idx)}
+                            onClick={() => {
+                              setSearchInput(item);
+                              executeSearch(item);
+                            }}
+                            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-md shadow-teal-500/20'
+                                : 'text-gray-700 dark:text-gray-200 hover:bg-teal-50 dark:hover:bg-gray-700/60 hover:text-teal-600 dark:hover:text-teal-400'
+                            }`}
+                          >
+                            <span className="flex items-center gap-3 min-w-0">
+                              <FaSearch
+                                className={`text-xs flex-shrink-0 ${
+                                  isActive ? 'text-white' : 'text-teal-500 dark:text-teal-400'
+                                }`}
+                              />
+                              <span className="truncate">{item}</span>
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                isActive ? 'text-white/90' : 'text-gray-400 dark:text-gray-500'
+                              }`}
+                            >
+                              Search
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </motion.ul>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* ── Filter Tabs: All Vlogs & Liked Vlogs ── */}

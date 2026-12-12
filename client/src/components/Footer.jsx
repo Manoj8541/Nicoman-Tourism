@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaPhone, FaEnvelope, FaMapMarkerAlt, FaHeart, FaArrowUp, FaGithub, FaBriefcase } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaPhone, FaEnvelope, FaMapMarkerAlt, FaArrowUp, FaGithub, FaBriefcase } from 'react-icons/fa';
 import { GiIsland } from 'react-icons/gi';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 
@@ -181,12 +181,12 @@ const Footer = () => {
                   <FaEnvelope className="text-teal-400" />
                 </div>
                 <p className="text-gray-400 text-sm break-all"> <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=nicomantourism.myth520@silomails.com&su=Tourism Inquiry&body=Hello,%0A%0A%0A%0AThank you."
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=nicomantourism@example.com&su=Tourism Inquiry&body=Hello,%0A%0A%0A%0AThank you."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-teal-400 transition-colors text-sm break-all"
                 >
-                  nicomantourism.myth520@silomails.com
+                  nicomantourism@example.com
                 </a></p>
               </li>
             </ul>
@@ -200,10 +200,7 @@ const Footer = () => {
 
             {/* Copyright */}
             <p className="text-gray-400 flex flex-wrap items-center justify-center gap-1.5 text-sm text-center md:text-left">
-              <span>2026 Andaman-Nicobar Tourism Demonstration.</span>
-              <span className="flex items-center gap-1">
-                Made with <FaHeart className="text-red-500 animate-pulse" /> in India
-              </span>
+              <span>2026 Nicoman Tourism &middot; Andaman &amp; Nicobar Travel Portal.</span>
             </p>
 
             {/* Policy links — 2-col grid on mobile → inline row on md+ */}

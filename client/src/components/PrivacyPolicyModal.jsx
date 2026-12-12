@@ -27,7 +27,7 @@ const SECTIONS = [
   },
   {
     title: '6. 💬 Support & Inquiries',
-    body: `If you have any questions, encounter any issues, or require account assistance, please contact us directly at:\n\n📧 Email: nicomantourism.myth520@silomails.com\n\n📅 Last Updated: August 2026`,
+    body: `If you have any questions, encounter any issues, or require account assistance, please contact us directly at:\n\n📧 Email: nicomantourism@example.com\n\n📅 Last Updated: August 2026`,
   },
 ];
 

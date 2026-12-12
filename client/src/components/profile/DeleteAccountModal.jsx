@@ -210,11 +210,10 @@ export default function DeleteAccountModal({
                         value={confirmText}
                         onChange={(e) => setConfirmText(e.target.value)}
                         placeholder="Type confirmation phrase here..."
-                        className={`w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-gray-800 border text-gray-900 dark:text-white focus:outline-none transition-colors ${
-                          isPhraseMatched
+                        className={`w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-gray-800 border text-gray-900 dark:text-white focus:outline-none transition-colors ${isPhraseMatched
                             ? 'border-green-500 focus:border-green-500 ring-1 ring-green-500/20'
                             : 'border-gray-200 dark:border-gray-700 focus:border-red-500'
-                        }`}
+                          }`}
                       />
                       {isPhraseMatched && (
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 flex items-center gap-1 text-xs font-bold">
@@ -249,7 +248,7 @@ export default function DeleteAccountModal({
                       How to restore your account:
                     </p>
                     <p className="text-[11px] text-emerald-800/90 dark:text-emerald-400 leading-relaxed">
-                      If you ever change your mind, simply contact our administration team via the <strong>Contact Us</strong> page or email <strong>nicomantourism.myth520@silomails.com</strong> within <strong>30 days</strong>, and an admin can instantly restore your account and all booking history!
+                      If you ever change your mind, simply contact our administration team via the <strong>Contact Us</strong> page or email <strong>nicomantourism@example.com</strong> within <strong>30 days</strong>, and an admin can instantly restore your account and all booking history!
                     </p>
                   </div>
 

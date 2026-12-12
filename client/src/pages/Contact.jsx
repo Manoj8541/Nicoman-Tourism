@@ -23,7 +23,7 @@ const Contact = () => {
 
   const contactInfo = [
     { icon: FaPhone, title: 'Phone', details: ['+91 1234 554321', '+91 4321 123455'], color: 'from-green-500 to-emerald-500' },
-    { icon: FaEnvelope, title: 'Email', details: ['nicomantourism.myth520@silomails.com'], color: 'from-blue-500 to-cyan-500' },
+    { icon: FaEnvelope, title: 'Email', details: ['nicomantourism@example.com'], color: 'from-blue-500 to-cyan-500' },
     { icon: FaMapMarkerAlt, title: 'Address', details: ['Port Blair, A&N Islands'], color: 'from-purple-500 to-pink-500' },
     { icon: FaClock, title: 'Working Hours', details: ['Mon-Fri: 9AM-5PM'], color: 'from-orange-500 to-red-500' },
   ];

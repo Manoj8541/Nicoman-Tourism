@@ -395,7 +395,7 @@ export const buildAccountRestoredEmailHtml = ({ fullName, email, actionUrl }) =>
           <div style="width:16px; height:16px; border-radius:50%; background:#ffedd5; border:1px solid #f97316; text-align:center; line-height:15px; font-size:10px; font-weight:800; color:#9a3412; font-family:Georgia,serif;">i</div>
         </td>
         <td style="font-size:12px; line-height:1.55; color:#6b7f7b; padding-left:6px;">
-          If you did not request this restoration, please contact our support team at <a href="mailto:nicomantourism.myth520@silomails.com" style="color:#c2410c; font-weight:700;">nicomantourism.myth520@silomails.com</a>.
+          If you did not request this restoration, please contact our support team at <a href="mailto:nicomantourism@example.com" style="color:#c2410c; font-weight:700;">nicomantourism@example.com</a>.
         </td>
       </tr>
     </table>

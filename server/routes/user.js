@@ -250,23 +250,12 @@ router.delete('/account', async (req, res) => {
       }
     }
 
-    const avatarPath = profile.avatar_path || (
-      profile.avatar_url?.includes('/avatars/')
-        ? profile.avatar_url.split('/avatars/')[1]?.split('?')[0]
-        : null
-    );
-    if (avatarPath) {
-      try {
-        await supabase.storage.from('avatars').remove([avatarPath]);
-        console.log(`[user-account] Cleaned up avatar storage file: ${avatarPath}`);
-      } catch (storageErr) {
-        console.warn('[user-account] Storage avatar cleanup note:', storageErr.message);
-      }
-    }
-
     const scheduledPurge = new Date();
     scheduledPurge.setDate(scheduledPurge.getDate() + 30);
 
+    const userEmail = (profile.email || user.email || '').trim().toLowerCase();
+
+    // Archive profile metadata (keep avatar in storage & activity rows intact during 30-day grace)
     const archivePayload = {
       user_id: user.id,
       email: profile.email || user.email,
@@ -276,50 +265,54 @@ router.delete('/account', async (req, res) => {
       created_at: profile.created_at,
       updated_at: profile.updated_at,
       avatar_url: profile.avatar_url,
+      avatar_path: profile.avatar_path || null,
       deleted_at: new Date().toISOString(),
       scheduled_purge_at: scheduledPurge.toISOString(),
       deletion_reason: reason || 'User self-deletion via profile',
     };
 
-    let { error: archiveErr } = await supabase
-      .from('deleted_profiles')
-      .upsert(archivePayload, { onConflict: 'user_id' });
-
-    if (archiveErr) {
-      console.warn('[user-account] Archival warning:', archiveErr.message);
+    // Replace any stale archive entry safely without requiring a UNIQUE constraint on user_id
+    await supabase.from('deleted_profiles').delete().eq('user_id', user.id);
+    if (userEmail) {
+      await supabase.from('deleted_profiles').delete().ilike('email', userEmail);
     }
 
+    let { error: archiveErr } = await supabase.from('deleted_profiles').insert([archivePayload]);
+    if (archiveErr && archiveErr.message?.includes('avatar_path')) {
+      const { avatar_path: _omit, ...legacyArchivePayload } = archivePayload;
+      const retryRes = await supabase.from('deleted_profiles').insert([legacyArchivePayload]);
+      archiveErr = retryRes.error;
+    }
+    if (archiveErr) {
+      return res.status(500).json({ error: 'Failed to archive account for 30-day recovery: ' + archiveErr.message });
+    }
+
+    // Move active profile out of profiles (account is now in 30-day grace vault)
     await supabase.from('profiles').delete().eq('user_id', user.id);
     if (profile.email) {
       await supabase.from('profiles').delete().eq('email', profile.email);
     }
 
+    // Suspend auth login instead of hard-deleting auth.users so user_id & all bookings/queries stay intact for 30 days
     try {
-      await supabase.auth.admin.deleteUser(user.id);
-    } catch (authErr) {
-      console.warn('[user-account] deleteUser note:', authErr.message);
+      await supabase.auth.admin.updateUserById(user.id, { ban_duration: '876000h' });
+    } catch (banErr) {
+      console.warn('[user-account] ban user note:', banErr.message);
     }
 
+    // Soft-hide public feedback during the 30-day grace window (restored if admin revokes deletion)
     try {
-      await supabase.from('customer_queries').delete().eq('user_id', user.id);
-      await supabase.from('feedback').delete().eq('user_id', user.id);
-      await supabase.from('rental_bookings').delete().eq('user_id', user.id);
-      await supabase.from('bookings').delete().eq('user_id', user.id);
-      await supabase.from('ferry_bookings').delete().eq('user_id', user.id);
+      await supabase.from('feedback').update({ hidden: true }).eq('user_id', user.id);
       if (user.email) {
-        await supabase.from('customer_queries').delete().eq('email', user.email);
-        await supabase.from('feedback').delete().eq('email', user.email);
-        await supabase.from('rental_bookings').delete().eq('driver_email', user.email);
-        await supabase.from('bookings').delete().eq('guest_email', user.email);
-        await supabase.from('ferry_bookings').delete().eq('passenger_email', user.email);
+        await supabase.from('feedback').update({ hidden: true }).eq('email', user.email);
       }
-    } catch (cleanErr) {
-      console.warn('[user-account] Trace cleanup error:', cleanErr.message);
+    } catch (hideErr) {
+      console.warn('[user-account] hide feedback note:', hideErr.message);
     }
 
     res.json({
       success: true,
-      message: 'Account deleted and archived for 30 days.',
+      message: 'Account suspended and archived for 30 days. Activity history is preserved for restoration.',
       scheduled_purge_at: scheduledPurge.toISOString(),
     });
   } catch (err) {

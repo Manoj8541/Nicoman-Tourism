@@ -1,6 +1,6 @@
 import express from 'express';
 import { supabase } from '../../lib/supabase.js';
-import { requireAdmin, requireSuperAdmin } from '../../middleware/auth.js';
+import { requireAdmin, requireSuperAdmin, cleanupStorageImage } from '../../middleware/auth.js';
 import {
   buildQueryReplyEmailHtml,
   buildAccountRestoredEmailHtml,
@@ -259,26 +259,35 @@ router.post('/admin/deleted-profiles/restore', requireAdmin, async (req, res) =>
   if (!id) return res.status(400).json({ error: 'Missing account ID' });
 
   try {
-    const { data: delProf } = await supabase
+    let { data: delProf } = await supabase
       .from('deleted_profiles')
       .select('*')
       .eq('user_id', id)
       .maybeSingle();
 
     if (!delProf) {
+      const fallback = await supabase.from('deleted_profiles').select('*').eq('id', id).maybeSingle();
+      delProf = fallback.data;
+    }
+
+    if (!delProf) {
       return res.status(404).json({ error: 'Deleted account record not found in archive.' });
     }
 
     const email = delProf.email?.trim().toLowerCase();
+    const rawEmail = delProf.email?.trim();
     const targetUserId = delProf.user_id;
     let validAuthUserId = null;
 
     if (targetUserId) {
       try {
         const { data: authUser } = await supabase.auth.admin.getUserById(targetUserId);
-        if (authUser?.user) validAuthUserId = authUser.user.id;
+        if (authUser?.user) {
+          validAuthUserId = authUser.user.id;
+          await supabase.auth.admin.updateUserById(validAuthUserId, { ban_duration: 'none' });
+        }
       } catch (e) {
-        console.warn('[restore getUserById]:', e.message);
+        console.warn('[restore getUserById/unban]:', e.message);
       }
     }
 
@@ -286,16 +295,19 @@ router.post('/admin/deleted-profiles/restore', requireAdmin, async (req, res) =>
       try {
         const { data: listRes } = await supabase.auth.admin.listUsers();
         const matched = (listRes?.users || []).find((u) => u.email?.toLowerCase() === email);
-        if (matched) validAuthUserId = matched.id;
+        if (matched) {
+          validAuthUserId = matched.id;
+          await supabase.auth.admin.updateUserById(validAuthUserId, { ban_duration: 'none' });
+        }
       } catch (e) {
-        console.warn('[restore listUsers]:', e.message);
+        console.warn('[restore listUsers/unban]:', e.message);
       }
     }
 
-    if (!validAuthUserId && email) {
+    if (!validAuthUserId && rawEmail) {
       try {
         const { data: newAuth } = await supabase.auth.admin.createUser({
-          email: delProf.email,
+          email: rawEmail,
           email_confirm: true,
           user_metadata: {
             full_name: delProf.full_name,
@@ -313,55 +325,98 @@ router.post('/admin/deleted-profiles/restore', requireAdmin, async (req, res) =>
       const { data: byUid } = await supabase.from('profiles').select('*').eq('user_id', validAuthUserId).maybeSingle();
       existingProfile = byUid;
     }
-    if (!existingProfile && email) {
-      const { data: byEmail } = await supabase.from('profiles').select('*').eq('email', email).maybeSingle();
+    if (!existingProfile && rawEmail) {
+      const { data: byEmail } = await supabase.from('profiles').select('*').eq('email', rawEmail).maybeSingle();
       existingProfile = byEmail;
     }
 
     const finalUserId = validAuthUserId || existingProfile?.user_id || targetUserId;
     const restorePayload = {
       user_id: finalUserId,
-      email: delProf.email,
+      email: rawEmail || delProf.email,
       full_name: existingProfile?.full_name || delProf.full_name,
       phone: existingProfile?.phone || delProf.phone,
       role: delProf.role || existingProfile?.role || 'user',
       avatar_url: existingProfile?.avatar_url || delProf.avatar_url,
+      avatar_path: existingProfile?.avatar_path || delProf.avatar_path || null,
       created_at: delProf.created_at || existingProfile?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
-    const dbOp = existingProfile
-      ? supabase
+    const runProfileSave = async (payload) => {
+      if (existingProfile) {
+        return supabase
           .from('profiles')
           .update({
-            full_name: restorePayload.full_name,
-            phone: restorePayload.phone,
-            role: restorePayload.role,
-            avatar_url: restorePayload.avatar_url,
+            user_id: finalUserId,
+            full_name: payload.full_name,
+            phone: payload.phone,
+            role: payload.role,
+            avatar_url: payload.avatar_url,
+            ...(payload.avatar_path !== undefined ? { avatar_path: payload.avatar_path } : {}),
             updated_at: new Date().toISOString(),
           })
           .eq('user_id', existingProfile.user_id)
           .select()
-          .single()
-      : supabase.from('profiles').insert([restorePayload]).select().single();
+          .single();
+      }
+      return supabase.from('profiles').insert([payload]).select().single();
+    };
 
-    const { data: restored, error: insErr } = await dbOp;
+    let { data: restored, error: insErr } = await runProfileSave(restorePayload);
+    if (insErr && insErr.message?.includes('avatar_path')) {
+      const { avatar_path: _omit, ...legacyPayload } = restorePayload;
+      const retryRes = await runProfileSave(legacyPayload);
+      restored = retryRes.data;
+      insErr = retryRes.error;
+    }
+
     if (insErr) {
       console.error('[restore profile error]:', insErr.message);
       return res.status(500).json({ error: insErr.message });
     }
 
-    if (targetUserId && finalUserId && targetUserId !== finalUserId) {
-      try {
-        await Promise.all([
+    // Remove restored entry from deleted_profiles vault
+    await supabase.from('deleted_profiles').delete().eq('id', delProf.id);
+    if (targetUserId) {
+      await supabase.from('deleted_profiles').delete().eq('user_id', targetUserId);
+    }
+    if (email) {
+      await supabase.from('deleted_profiles').delete().ilike('email', email);
+    }
+
+    // Relink historical activity (covers both same/new user_id and any older SET NULL rows by email) & unhide feedback
+    try {
+      const relinkOps = [];
+      if (targetUserId && finalUserId && targetUserId !== finalUserId) {
+        relinkOps.push(
           supabase.from('bookings').update({ user_id: finalUserId }).eq('user_id', targetUserId),
           supabase.from('ferry_bookings').update({ user_id: finalUserId }).eq('user_id', targetUserId),
+          supabase.from('rental_bookings').update({ user_id: finalUserId }).eq('user_id', targetUserId),
           supabase.from('customer_queries').update({ user_id: finalUserId }).eq('user_id', targetUserId),
-          supabase.from('feedback').update({ user_id: finalUserId }).eq('user_id', targetUserId),
-        ]);
-      } catch (linkErr) {
-        console.warn('[restore history relink]:', linkErr.message);
+          supabase.from('feedback').update({ user_id: finalUserId, hidden: false }).eq('user_id', targetUserId)
+        );
       }
+      if (finalUserId) {
+        relinkOps.push(
+          supabase.from('feedback').update({ hidden: false }).eq('user_id', finalUserId)
+        );
+      }
+      if (rawEmail && finalUserId) {
+        relinkOps.push(
+          supabase.from('bookings').update({ user_id: finalUserId }).is('user_id', null).ilike('guest_email', rawEmail),
+          supabase.from('ferry_bookings').update({ user_id: finalUserId }).is('user_id', null).ilike('passenger_email', rawEmail),
+          supabase.from('rental_bookings').update({ user_id: finalUserId }).is('user_id', null).ilike('driver_email', rawEmail),
+          supabase.from('customer_queries').update({ user_id: finalUserId }).is('user_id', null).ilike('email', rawEmail),
+          supabase.from('feedback').update({ user_id: finalUserId, hidden: false }).is('user_id', null).ilike('email', rawEmail),
+          supabase.from('feedback').update({ hidden: false }).ilike('email', rawEmail)
+        );
+      }
+      if (relinkOps.length > 0) {
+        await Promise.all(relinkOps);
+      }
+    } catch (linkErr) {
+      console.warn('[restore history relink]:', linkErr.message);
     }
 
     const origin = req.headers.origin || 'https://nicoman-tourism.vercel.app';
@@ -438,13 +493,19 @@ router.delete('/admin/deleted-profiles/purge', requireAdmin, async (req, res) =>
 
     let email = delProf?.email?.trim().toLowerCase();
     let fullName = delProf?.full_name?.trim() || 'Traveler';
-    let targetUserId = id;
+    let targetUserId = delProf?.user_id || id;
+
+    // Clean up stored avatar image ONLY on permanent purge
+    const avatarToRemove = delProf?.avatar_path || delProf?.avatar_url;
+    if (avatarToRemove) {
+      await cleanupStorageImage(avatarToRemove, 'avatars');
+    }
 
     await Promise.all([
       supabase.from('deleted_profiles').delete().eq('user_id', targetUserId),
-      supabase.from('deleted_profiles').delete().eq('id', targetUserId),
+      supabase.from('deleted_profiles').delete().eq('id', id),
       supabase.from('profiles').delete().eq('user_id', targetUserId),
-      supabase.from('profiles').delete().eq('id', targetUserId),
+      supabase.from('profiles').delete().eq('id', id),
       supabase.from('customer_queries').delete().eq('user_id', targetUserId),
       supabase.from('feedback').delete().eq('user_id', targetUserId),
       supabase.from('bookings').delete().eq('user_id', targetUserId),
@@ -454,13 +515,13 @@ router.delete('/admin/deleted-profiles/purge', requireAdmin, async (req, res) =>
 
     if (email) {
       await Promise.all([
-        supabase.from('deleted_profiles').delete().eq('email', email),
-        supabase.from('profiles').delete().eq('email', email),
-        supabase.from('customer_queries').delete().eq('email', email),
-        supabase.from('feedback').delete().eq('email', email),
-        supabase.from('bookings').delete().eq('email', email),
-        supabase.from('ferry_bookings').delete().eq('email', email),
-        supabase.from('rental_bookings').delete().eq('driver_email', email),
+        supabase.from('deleted_profiles').delete().ilike('email', email),
+        supabase.from('profiles').delete().ilike('email', email),
+        supabase.from('customer_queries').delete().ilike('email', email),
+        supabase.from('feedback').delete().ilike('email', email),
+        supabase.from('bookings').delete().ilike('guest_email', email),
+        supabase.from('ferry_bookings').delete().ilike('passenger_email', email),
+        supabase.from('rental_bookings').delete().ilike('driver_email', email),
       ]);
     }
 

@@ -144,6 +144,7 @@ User reviews submitted to the `feedback` system undergo automated sentiment scor
 
 * **Reasoning:** Running inference on-device eliminates recurring third-party API token costs (OpenAI/Anthropic) and removes API latency from user interactions.
 * **Execution:** Model weights are loaded lazily from CDN cache on first interaction and run entirely within a Web Worker, ensuring zero main-thread UI blocking.
+* **Non-Blocking Submission Guard:** `Feedback.jsx` checks `isSentimentPipelineReady()` before running `classifySentiment()` inline (`1.5 s` cap); if the model is still downloading on a first visit, the submission posts immediately to `POST /api/feedback` and the server derives a valid rating-based fallback (`positive` / `negative` / `neutral`) so user reviews are never delayed or lost.
 
 ### 4.2 Multi-Tier Gemini AI Gateway & Offline RAG Failover
 Conversational assistance follows a resilient three-tier pipeline ensuring both grounded generative answers and zero-downtime offline operation:
@@ -255,6 +256,7 @@ To surface verified archipelago field guides without off-topic video noise:
 
 * **Strict Relevance Guard:** Incoming queries to `GET /api/vlogs` pass through whitelist/blacklist keyword classification (`isOffTopicQuery`), filtering non-Andaman search results before invoking YouTube Data API v3 (`YOUTUBE_API_KEY`).
 * **Avatar Proxying & Caching:** Channel thumbnails route through `/api/avatar-proxy` to prevent hotlink failures, while search and channel payloads are cached in memory for 2 hours with automatic fallback to curated static and PostgreSQL `vlogs` catalogs.
+* **Parallel Metadata Resolution & Edge Cache:** `youtubeService.js` executes channel avatar and video detail fetches concurrently via `Promise.all` with `6.5 s` `AbortController` timeouts. Default empty-query `GET /api/vlogs` responses carry `Cache-Control: public, s-maxage=3600, stale-while-revalidate=7200` (while typed searches remain `no-store` and trigger strictly on button/suggestion click), paired with zero-quota client-side Andaman auto-suggestions (capped at 5 results).
 
 ### 6.5 Interactive Travel Advisory & Permit Matrix
 Client-side regulatory tooling evaluates user nationality (`Indian`, `Foreign`, `OCI`) against target regions (`General Andaman`, `Baratang Convoy`, `Nicobar Restricted Zone`), surfacing Restricted Area Permit (RAP) exemptions, Jarawa Reserve rules, Wildlife Protection Act (1972) coral/shell prohibitions, single-use plastic bans, and 18-hour scuba no-fly advisories without requiring server round-trips.
@@ -280,7 +282,7 @@ To protect serverless functions from computational exhaustion and brute-force ab
 
 * **Sliding-Window In-Memory Limiter:** `server/middleware/rateLimiter.js` tracks IP-based request windows in memory, enforcing a threshold of 100 requests per 15-minute window for standard API routes.
 * **Standard Response Headers:** Clients receive compliant `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` response headers.
-* **Keep-Alive Whitelist Bypass:** Health checks on `/api/health` bypass the limiter, ensuring that scheduled GitHub Actions pings and monitoring probes never trigger false-positive rate limit blocks.
+* **Keep-Alive Whitelist Bypass:** Health and warm checks on `/api/health` and `/api/ping` bypass the limiter, ensuring that scheduled GitHub Actions pings, session pre-warms, and monitoring probes never trigger false-positive rate limit blocks.
 * **Safe Automated Testing:** In-memory isolation enables unit test suites to simulate and verify rate limiting behavior in milliseconds without risking Cloudflare or Supabase IP blacklisting.
 
 ### 7.5 Self-Healing Multi-Stage Micro-Frontend Build Pipeline
@@ -289,6 +291,11 @@ The production build system (`build.js`) orchestrates both the primary tourist d
 * **Automated Dependency Detection:** Inspects whether sub-app dependencies (`booking-demo/node_modules`) and client dependencies (`client/node_modules`) are installed. If missing (such as in a fresh GitHub Codespaces clone), the script self-heals by running headless installs automatically.
 * **Multi-Stage Compilation:** Compiles `booking-demo` with Vite, compiles `client` with Vite, and atomically merges the compiled booking portal into `client/dist/book/`.
 * **Single-Origin Deployment:** Allows Vercel edge rewrites to serve both applications under one authoritative domain without cross-origin iframe security restrictions or separate cloud host costs.
+
+### 7.6 Edge CDN Caching, Non-Blocking First Paint & Serverless Pre-Warming
+* **Static Media & Edge API Caching:** `vercel.json` serves static media (`.webp`, `.jpg`, `.jpeg`, `.png`, `.gif`, `.svg`, `.ico`, `.mp4`, `.webm`) with `Cache-Control: public, max-age=604800, stale-while-revalidate=86400`. Public read-only catalog endpoints in `server/routes/catalog.js` apply `s-maxage=60, stale-while-revalidate=300` (`s-maxage=15, stale-while-revalidate=60` on `/api/feedback`; `s-maxage=3600, stale-while-revalidate=7200` on default `/api/vlogs`), reducing Supabase Free Tier read load while keeping authenticated `/api/admin/*`, `/api/user/*`, and mutation endpoints strictly uncached.
+* **Non-Blocking Initial Render:** `client/index.html` dismisses `#loading-screen` on `DOMContentLoaded` (with a `2.5 s` cap) instead of blocking on `window.load`, `HeroSection.jsx` uses `preload="metadata"` with an immediate `/island.jpg` backdrop, and `App.jsx` renders public routes without waiting for auth hydration (protected routes remain gated by `RequireAuth` and `RequireRole`).
+* **DB-Free Serverless Pre-Warm:** `App.jsx` triggers a `sessionStorage`-guarded `GET /api/ping` (`Cache-Control: no-store`) once per browser session on mount, warming the Vercel serverless function without executing Supabase queries.
 
 ---
 
