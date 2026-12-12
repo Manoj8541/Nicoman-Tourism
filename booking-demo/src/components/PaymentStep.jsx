@@ -309,28 +309,30 @@ export default function PaymentStep({ params, bookingData, onConflict, onConfirm
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.75rem' }}>
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              disabled={isProcessing}
-              className="btn-outline"
-              style={{ flex: '0 0 auto', padding: '0.75rem 1.25rem', cursor: isProcessing ? 'not-allowed' : 'pointer' }}
-            >
-              ← Previous
-            </button>
-          )}
-          <button type="submit" className="btn-primary" disabled={!isFormValid || isProcessing} style={{ flex: 1 }}>
-            {isProcessing ? (
-              <>
-                <IconSpinner size={18} />
-                <span>Verifying &amp; Securing Booking...</span>
-              </>
-            ) : (
-              <span>Pay &amp; Confirm {'\u20B9'}{bookingData.totalPrice?.toLocaleString('en-IN')}</span>
+        <div className="wizard-action-bar">
+          <div className="wizard-action-row">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                disabled={isProcessing}
+                className="btn-outline btn-back"
+                style={{ cursor: isProcessing ? 'not-allowed' : 'pointer' }}
+              >
+                ← Previous
+              </button>
             )}
-          </button>
+            <button type="submit" className="btn-primary btn-next" disabled={!isFormValid || isProcessing}>
+              {isProcessing ? (
+                <>
+                  <IconSpinner size={18} />
+                  <span>Verifying &amp; Securing Booking...</span>
+                </>
+              ) : (
+                <span>Pay &amp; Confirm {'\u20B9'}{bookingData.totalPrice?.toLocaleString('en-IN')}</span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </motion.form>

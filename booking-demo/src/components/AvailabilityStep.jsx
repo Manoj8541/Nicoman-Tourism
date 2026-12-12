@@ -462,26 +462,28 @@ export default function AvailabilityStep({ params, conflictNotice, onNext }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="btn-primary"
-        disabled={!isFormValid || loadingAvailability}
-        onClick={handleContinue}
-      >
-        <span>
-          {isHotel && hotelClosureNotice
-            ? 'Property Closed on Selected Dates'
-            : isRental && isStationClosedOnDates
-              ? 'Station Closed on Selected Dates'
-              : !isHotel && !isRental && nonOperatingDayNotice
-                ? `No Sailing on ${nonOperatingDayNotice.selectedDay} (${nonOperatingDayNotice.allowedDays} only)`
-                : !isHotel && !isRental && ferryClosureNotice
-                  ? 'Vessel Dry-Dock / Sailing Suspended'
-                  : isRental
-                    ? 'Continue to Driver Details'
-                    : 'Continue to Guest Details'}
-        </span>
-      </button>
+      <div className="wizard-action-bar">
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={!isFormValid || loadingAvailability}
+          onClick={handleContinue}
+        >
+          <span>
+            {isHotel && hotelClosureNotice
+              ? 'Property Closed on Selected Dates'
+              : isRental && isStationClosedOnDates
+                ? 'Station Closed on Selected Dates'
+                : !isHotel && !isRental && nonOperatingDayNotice
+                  ? `No Sailing on ${nonOperatingDayNotice.selectedDay} (${nonOperatingDayNotice.allowedDays} only)`
+                  : !isHotel && !isRental && ferryClosureNotice
+                    ? 'Vessel Dry-Dock / Sailing Suspended'
+                    : isRental
+                      ? 'Continue to Driver Details'
+                      : 'Continue to Guest Details'}
+          </span>
+        </button>
+      </div>
     </motion.div>
   );
 }

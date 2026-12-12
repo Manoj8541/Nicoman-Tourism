@@ -121,20 +121,21 @@ export default function DetailsStep({ params, initialData, onNext, onBack }) {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.75rem' }}>
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="btn-outline"
-            style={{ flex: '0 0 auto', padding: '0.75rem 1.25rem', cursor: 'pointer' }}
-          >
-            ← Previous
+      <div className="wizard-action-bar">
+        <div className="wizard-action-row">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="btn-outline btn-back"
+            >
+              ← Previous
+            </button>
+          )}
+          <button type="submit" className="btn-primary btn-next" disabled={!isFormValid}>
+            <span>Proceed to Payment</span>
           </button>
-        )}
-        <button type="submit" className="btn-primary" disabled={!isFormValid} style={{ flex: 1 }}>
-          <span>Proceed to Payment</span>
-        </button>
+        </div>
       </div>
     </motion.form>
   );
