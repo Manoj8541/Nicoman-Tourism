@@ -102,7 +102,6 @@ export default function FeedbackTab() {
   const [dateFilter, setDateFilter] = useState('all');           // 'all' | 'today' | '7days' | '30days'
   const [ratingFilter, setRatingFilter] = useState('all');       // 'all' | '5' | '4' | '3' | '1-2'
   const [search, setSearch] = useState('');
-  const [negativeFirst, setNegativeFirst] = useState(false);
   const [sortBy, setSortBy] = useState('newest');               // 'newest' | 'oldest' | 'rating_desc' | 'rating_asc'
 
   const load = useCallback(async (isSilent = false) => {
@@ -225,15 +224,7 @@ export default function FeedbackTab() {
   });
 
   // ── Sorting ────────────────────────────────────────────────────────────────
-  const SENTIMENT_ORDER = { negative: 0, neutral: 1, positive: 2 };
-
   displayed = [...displayed].sort((a, b) => {
-    if (negativeFirst) {
-      const oa = SENTIMENT_ORDER[a.sentiment] ?? 3;
-      const ob = SENTIMENT_ORDER[b.sentiment] ?? 3;
-      if (oa !== ob) return oa - ob;
-    }
-
     if (sortBy === 'newest') return new Date(b.created_at) - new Date(a.created_at);
     if (sortBy === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
     if (sortBy === 'rating_desc') return (b.rating || 0) - (a.rating || 0);
@@ -241,14 +232,13 @@ export default function FeedbackTab() {
     return new Date(b.created_at) - new Date(a.created_at);
   });
 
-  const hasActiveFilters = sentimentFilter !== 'all' || dateFilter !== 'all' || ratingFilter !== 'all' || search !== '' || negativeFirst;
+  const hasActiveFilters = sentimentFilter !== 'all' || dateFilter !== 'all' || ratingFilter !== 'all' || search !== '';
 
   const resetAllFilters = () => {
     setSentimentFilter('all');
     setDateFilter('all');
     setRatingFilter('all');
     setSearch('');
-    setNegativeFirst(false);
     setSortBy('newest');
   };
 
@@ -256,7 +246,7 @@ export default function FeedbackTab() {
     <>
       {/* ── Filter & Search Controls Header ─────────────────────────────────── */}
       <div className="space-y-3 mb-5 p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-700/50">
-        {/* Row 1: Sentiment Pills (Primary) + Negative-First Sort + Refresh */}
+        {/* Row 1: Sentiment Pills (Primary) + Refresh */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Sentiment filter pills with live counts */}
           <div className="flex gap-1.5 flex-wrap">
@@ -280,21 +270,8 @@ export default function FeedbackTab() {
             ))}
           </div>
 
-          {/* Negative First Toggle + Refresh */}
+          {/* Refresh */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              onClick={() => setNegativeFirst(v => !v)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
-                negativeFirst
-                  ? 'bg-red-500 text-white border-red-500 shadow-sm'
-                  : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-red-300 dark:hover:border-red-700 hover:text-red-500'
-              }`}
-            >
-              <svg viewBox="0 0 16 16" fill="currentColor" className="w-3 h-3">
-                <path d="M8 12L4 7h8z" />
-              </svg>
-              Negative first
-            </button>
             <button onClick={() => load(false)} className="flex items-center gap-1 text-xs text-gray-500 hover:text-teal-600 dark:hover:text-teal-400">
               <FaRedo size={10} />
             </button>
