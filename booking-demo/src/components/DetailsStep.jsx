@@ -48,6 +48,33 @@ export default function DetailsStep({ params, initialData, onNext, onBack }) {
       onSubmit={handleSubmit}
       className="form-group"
     >
+      {initialData?.totalPrice > 0 && (
+        <div
+          style={{
+            background: '#F0FDFA',
+            border: '1px solid #99F6E4',
+            borderRadius: '12px',
+            padding: '0.65rem 0.85rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.4rem 0.75rem',
+            fontSize: '0.8rem',
+            color: '#0F766E',
+          }}
+        >
+          <span style={{ fontWeight: 700 }}>
+            {isRental
+              ? initialData.vehicleSummary || 'Selected Fleet'
+              : (initialData.selectedUnits || []).map((u) => (params.type === 'hotel' ? `Room ${u}` : `Seat ${u}`)).join(', ')}
+          </span>
+          <span style={{ fontWeight: 900 }}>
+            Total: {'\u20B9'}{initialData.totalPrice.toLocaleString('en-IN')}
+          </span>
+        </div>
+      )}
+
       <div>
         <label className="input-label">
           <span style={{ color: 'var(--accent)' }}><IconUser /></span>
@@ -92,7 +119,7 @@ export default function DetailsStep({ params, initialData, onNext, onBack }) {
         <input
           type="tel"
           className={`custom-input ${touched.phone && errors.phone ? 'error' : ''}`}
-          placeholder="e.g. +91 9876543210 or +1 1234567890"
+          placeholder="e.g. +91 98765 43210"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           onBlur={() => markTouched('phone')}
@@ -121,6 +148,12 @@ export default function DetailsStep({ params, initialData, onNext, onBack }) {
         </div>
       )}
 
+      {!isFormValid && (
+        <p style={{ fontSize: '0.75rem', color: '#64748B', textAlign: 'center', marginTop: '0.15rem' }}>
+          Complete all required fields above to enable payment.
+        </p>
+      )}
+
       <div className="wizard-action-bar">
         <div className="wizard-action-row">
           {onBack && (
@@ -129,7 +162,7 @@ export default function DetailsStep({ params, initialData, onNext, onBack }) {
               onClick={onBack}
               className="btn-outline btn-back"
             >
-              ← Previous
+              Previous
             </button>
           )}
           <button type="submit" className="btn-primary btn-next" disabled={!isFormValid}>

@@ -47,15 +47,25 @@ const NavBar = () => {
     setUserMenuOpen(false);
   }, [location]);
 
-  // Close user menu when clicking outside
+  // Close user menu / mobile drawer on outside click or Escape
   useEffect(() => {
     const handler = (e) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
         setUserMenuOpen(false);
       }
     };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      window.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   const cycleTheme = () => {
@@ -82,12 +92,18 @@ const NavBar = () => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?';
   };
 
+  const isHomeTop = location.pathname === '/' && !scrolled && !isOpen;
+  const isAuthPage = location.pathname === '/auth';
+
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-[700] transition-all duration-300 ${scrolled
-          ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-2xl'
-          : 'bg-transparent'
-        }`}
+      className={`fixed top-0 left-0 right-0 z-[700] transition-all duration-300 ${
+        isHomeTop
+          ? 'bg-gradient-to-b from-slate-950/75 via-slate-950/35 to-transparent'
+          : scrolled
+            ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-2xl border-b border-gray-200/60 dark:border-gray-800/80'
+            : 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl shadow-sm border-b border-gray-200/40 dark:border-gray-800/60'
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
@@ -101,10 +117,16 @@ const NavBar = () => {
               <GiIsland />
             </motion.div>
             <div>
-              <span className="text-xl md:text-2xl font-black bg-gradient-to-r from-teal-600 to-cyan-600 dark:from-teal-400 dark:to-cyan-400 bg-clip-text text-transparent">
+              <span className={`text-xl md:text-2xl font-black bg-clip-text text-transparent ${
+                isHomeTop
+                  ? 'bg-gradient-to-r from-teal-300 to-cyan-300'
+                  : 'bg-gradient-to-r from-teal-600 to-cyan-600 dark:from-teal-400 dark:to-cyan-400'
+              }`}>
                 Nicoman
               </span>
-              <span className="block text-xs text-gray-500 dark:text-gray-400 tracking-[0.2em] font-medium">
+              <span className={`block text-xs tracking-[0.2em] font-medium ${
+                isHomeTop ? 'text-gray-200' : 'text-gray-500 dark:text-gray-400'
+              }`}>
                 TOURISM
               </span>
             </div>
@@ -116,10 +138,13 @@ const NavBar = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                className={`relative px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${location.pathname === link.to
+                className={`relative px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                  location.pathname === link.to
                     ? 'text-white'
-                    : 'text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400'
-                  }`}
+                    : isHomeTop
+                      ? 'text-white/90 hover:text-teal-300'
+                      : 'text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400'
+                }`}
               >
                 {location.pathname === link.to && (
                   <motion.span
@@ -232,7 +257,7 @@ const NavBar = () => {
                       )}
                     </AnimatePresence>
                   </div>
-                ) : (
+                ) : !isAuthPage ? (
                   /* Login button */
                   <Link
                     to="/auth"
@@ -241,7 +266,7 @@ const NavBar = () => {
                   >
                     Sign In
                   </Link>
-                )}
+                ) : null}
               </>
             )}
 

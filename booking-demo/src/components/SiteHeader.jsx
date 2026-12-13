@@ -19,7 +19,12 @@ export default function SiteHeader() {
             Nicoman <span>Bookings</span>
           </div>
         </a>
-        <span className="brand-badge">Island Reservation Portal</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <a href={PORTAL_URL} className="brand-back-link">
+            ← Back to Portal
+          </a>
+          <span className="brand-badge" style={{ display: 'none' }}>Island Reservation Portal</span>
+        </div>
       </div>
     </header>
   );

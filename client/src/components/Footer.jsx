@@ -23,7 +23,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white overflow-visible">
+    <footer className="relative bg-slate-100 dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-gray-800 dark:text-white border-t border-gray-200 dark:border-gray-800 overflow-visible">
       {/* Background Decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl" />
@@ -36,7 +36,7 @@ const Footer = () => {
           onClick={scrollToTop}
           whileHover={{ scale: 1.15, y: -3 }}
           whileTap={{ scale: 0.95 }}
-          className="flex items-center justify-center w-14 h-14 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full shadow-2xl shadow-teal-500/50 hover:shadow-teal-400/70 transition-all duration-300 border-4 border-gray-900"
+          className="flex items-center justify-center w-14 h-14 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full shadow-2xl shadow-teal-500/40 hover:shadow-teal-400/60 transition-all duration-300 border-4 border-white dark:border-gray-900"
           aria-label="Scroll to top"
         >
           <FaArrowUp className="text-white text-xl" />
@@ -53,15 +53,15 @@ const Footer = () => {
             viewport={{ once: true }}
           >
             <div className="flex items-center space-x-3 mb-6">
-              <div className="text-4xl text-teal-400">
+              <div className="text-4xl text-teal-600 dark:text-teal-400">
                 <GiIsland />
               </div>
               <div>
                 <h3 className="text-2xl font-bold gradient-text">Nicoman</h3>
-                <p className="text-xs text-gray-400 tracking-widest">TOURISM</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 tracking-widest">TOURISM</p>
               </div>
             </div>
-            <p className="text-gray-400 mb-6 leading-relaxed">
+            <p className="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
               Discover paradise on earth. Crystal clear waters, pristine beaches, and unforgettable adventures await you in the Andaman & Nicobar Islands.
             </p>
             <div className="flex space-x-3">
@@ -74,7 +74,7 @@ const Footer = () => {
                   target={social.href.startsWith('http') ? '_blank' : '_self'}
                   rel="noopener noreferrer"
                   whileHover={{ scale: 1.2, y: -3 }}
-                  className={`p-3 bg-gray-800 rounded-xl transition-colors ${social.color} flex items-center justify-center`}
+                  className={`p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-white rounded-xl transition-colors ${social.color} hover:text-white flex items-center justify-center shadow-sm`}
                 >
                   <social.icon size={20} />
                 </motion.a>
@@ -100,7 +100,7 @@ const Footer = () => {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="text-gray-400 hover:text-teal-400 transition-colors flex items-center gap-2 group"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-2 group"
                   >
                     <span className="w-2 h-2 bg-teal-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                     {link.label}
@@ -128,7 +128,7 @@ const Footer = () => {
                 <li key={index}>
                   <Link
                     to={link.to}
-                    className="text-gray-400 hover:text-teal-400 transition-colors flex items-center gap-2 group"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-2 group"
                   >
                     <span className="w-2 h-2 bg-teal-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                     {link.label}
@@ -138,7 +138,7 @@ const Footer = () => {
               <li>
                 <button
                   onClick={() => window.dispatchEvent(new CustomEvent('open-travel-advisory'))}
-                  className="text-gray-400 hover:text-amber-400 transition-colors flex items-center gap-2 group text-left text-sm"
+                  className="text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-2 group text-left text-sm"
                   id="footer-advisory-btn"
                 >
                   <span className="w-2 h-2 bg-amber-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -158,48 +158,59 @@ const Footer = () => {
             <h3 className="text-xl font-bold mb-6 gradient-text">Contact</h3>
             <ul className="space-y-4">
               <li className="flex items-start space-x-3">
-                <div className="p-2 bg-teal-500/20 rounded-lg flex-shrink-0">
-                  <FaMapMarkerAlt className="text-teal-400" />
+                <div className="p-2 bg-teal-500/15 dark:bg-teal-500/20 rounded-lg flex-shrink-0">
+                  <FaMapMarkerAlt className="text-teal-600 dark:text-teal-400" />
                 </div>
                 <div>
-                  <p className="text-gray-400"> <a href="https://maps.google.com/?q=Port+Blair,+Andaman+and+Nicobar+Islands"
-                    className="text-gray-400 hover:text-teal-400 transition-colors text-sm break-all">
-                    Port Blair, Andaman & Nicobar Islands, India </a> </p>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    <a
+                      href="https://maps.google.com/?q=Port+Blair,+Andaman+and+Nicobar+Islands"
+                      className="text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-sm"
+                    >
+                      Port Blair, Andaman &amp; Nicobar Islands, India
+                    </a>
+                  </p>
                 </div>
               </li>
               <li className="flex items-center space-x-3">
-                <div className="p-2 bg-teal-500/20 rounded-lg flex-shrink-0">
-                  <FaPhone className="text-teal-400" />
+                <div className="p-2 bg-teal-500/15 dark:bg-teal-500/20 rounded-lg flex-shrink-0">
+                  <FaPhone className="text-teal-600 dark:text-teal-400" />
                 </div>
-                <p className="text-gray-400"> <a href="tel:+911234554321"
-                  className="text-gray-400 hover:text-teal-400 transition-colors text-sm break-all">
-                  +91 12345 54321
-                </a></p>
+                <p className="text-gray-600 dark:text-gray-400">
+                  <a
+                    href="tel:+911234554321"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-sm"
+                  >
+                    +91 12345 54321
+                  </a>
+                </p>
               </li>
               <li className="flex items-center space-x-3">
-                <div className="p-2 bg-teal-500/20 rounded-lg flex-shrink-0">
-                  <FaEnvelope className="text-teal-400" />
+                <div className="p-2 bg-teal-500/15 dark:bg-teal-500/20 rounded-lg flex-shrink-0">
+                  <FaEnvelope className="text-teal-600 dark:text-teal-400" />
                 </div>
-                <p className="text-gray-400 text-sm break-all"> <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=nicomantourism@example.com&su=Tourism Inquiry&body=Hello,%0A%0A%0A%0AThank you."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-teal-400 transition-colors text-sm break-all"
-                >
-                  nicomantourism@example.com
-                </a></p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm break-all">
+                  <a
+                    href="https://mail.google.com/mail/?view=cm&fs=1&to=nicomantourism@example.com&su=Tourism Inquiry&body=Hello,%0A%0A%0A%0AThank you."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-sm break-all"
+                  >
+                    nicomantourism@example.com
+                  </a>
+                </p>
               </li>
             </ul>
           </motion.div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-gray-800 mt-12 pt-8 pb-2">
+        <div className="border-t border-gray-200 dark:border-gray-800 mt-12 pt-8 pb-2">
           {/* Mobile: stacked centre-aligned; md+: single flex row */}
           <div className="flex flex-col items-center gap-5 md:flex-row md:justify-between md:gap-4">
 
             {/* Copyright */}
-            <p className="text-gray-400 flex flex-wrap items-center justify-center gap-1.5 text-sm text-center md:text-left">
+            <p className="text-gray-600 dark:text-gray-400 flex flex-wrap items-center justify-center gap-1.5 text-sm text-center md:text-left">
               <span>2026 Nicoman Tourism &middot; Andaman &amp; Nicobar Travel Portal.</span>
             </p>
 
@@ -207,21 +218,21 @@ const Footer = () => {
             <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-center md:flex md:items-center md:gap-6 md:text-left">
               <button
                 onClick={() => setShowPrivacy(true)}
-                className="text-sm text-gray-400 hover:text-teal-400 active:text-teal-300 transition-colors py-1"
+                className="text-sm text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors py-1"
                 id="footer-privacy-link"
               >
                 Privacy Policy
               </button>
               <button
                 onClick={() => setShowPrivacy(true)}
-                className="text-sm text-gray-400 hover:text-teal-400 active:text-teal-300 transition-colors py-1"
+                className="text-sm text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors py-1"
                 id="footer-privacy-link"
               >
                 Terms of Service
               </button>
               <button
                 onClick={() => setShowPrivacy(true)}
-                className="text-sm text-gray-400 hover:text-teal-400 active:text-teal-300 transition-colors py-1"
+                className="text-sm text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors py-1"
                 id="footer-privacy-link"
               >
                 Cookie Policy

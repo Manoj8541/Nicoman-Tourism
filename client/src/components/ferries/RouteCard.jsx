@@ -82,9 +82,9 @@ export default function RouteCard({ route, index, selectedDate }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 1 }}
-      transition={{ delay: Math.min(index * 0.07, 0.5) }}
-      className={`card p-5 group transition-all duration-300 ${
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index * 0.05, 0.35) }}
+      className={`card p-5 group transition-all duration-300 h-full flex flex-col ${
         isGreyedOut
           ? 'opacity-65 grayscale-[20%] bg-gray-50/70 dark:bg-gray-800/40 border-gray-200/60 dark:border-gray-700/50'
           : 'hover:border-teal-500/50'
@@ -103,7 +103,7 @@ export default function RouteCard({ route, index, selectedDate }) {
             <FaShip className="text-xl" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-gray-900 dark:text-white text-sm leading-tight truncate">
+            <h3 className="font-bold text-gray-900 dark:text-white text-sm leading-snug line-clamp-2">
               {route.ship_name}
             </h3>
             {route.route_type && (
@@ -254,7 +254,7 @@ export default function RouteCard({ route, index, selectedDate }) {
           const bookingUrl = base ? `${base}/book/?${params.toString()}` : `/book/?${params.toString()}`;
           window.open(bookingUrl, '_blank', 'noopener,noreferrer');
         }}
-        className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
+        className={`mt-auto w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
           isGreyedOut
             ? 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
             : 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-md shadow-teal-500/25 hover:shadow-teal-500/40 hover:scale-[1.02] active:scale-95'

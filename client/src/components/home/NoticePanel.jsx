@@ -193,7 +193,7 @@ const NoticePanel = () => {
             </div>
 
             {/* Priority Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-1 sm:pb-0 scrollbar-hide">
               {filterChips.map((chip) => {
                 const isActive = filterType === chip.id;
                 return (
@@ -201,7 +201,7 @@ const NoticePanel = () => {
                     key={chip.id}
                     type="button"
                     onClick={() => setFilterType(chip.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
                       isActive
                         ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-sm shadow-teal-500/25'
                         : 'bg-gray-100 dark:bg-gray-800/80 text-gray-600 dark:text-gray-300 hover:bg-gray-200/80 dark:hover:bg-gray-700/80'

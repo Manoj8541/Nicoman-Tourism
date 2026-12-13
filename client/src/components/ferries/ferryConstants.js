@@ -135,7 +135,7 @@ export const FALLBACK_FERRY_ROUTES = [
   {
     id: 6,
     ship_name: 'MV Vizag Gold Express',
-    from: 'Vishakapattanam',
+    from: 'Visakhapatnam',
     to: 'Port Blair',
     departure_time: '09:00 PM',
     arrival_time: '03:00 PM +2',

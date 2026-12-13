@@ -245,6 +245,19 @@ select:focus {
   transform: translateY(20px);
 }
 
+/* Leaflet map container & mobile attribution polish */
+.leaflet-container {
+  background-color: #0f172a !important;
+}
+
+.leaflet-control-attribution {
+  max-width: 72vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px !important;
+}
+
 .page-enter-active {
   opacity: 1;
   transform: translateY(0);

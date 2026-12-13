@@ -149,7 +149,7 @@ export default function RouteMapView({ routes }) {
           <MapBoundsFitter routes={routes} />
         </MapContainer>
 
-        <div className="absolute bottom-3 left-3 z-[500] bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-lg border border-gray-200/50 dark:border-gray-700/50 space-y-1">
+        <div className="absolute top-3 right-3 z-[500] bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-lg border border-gray-200/50 dark:border-gray-700/50 space-y-1">
           {[
             { color: '#14b8a6', label: 'On Time' },
             { color: '#f59e0b', label: 'Delayed' },

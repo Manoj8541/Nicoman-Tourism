@@ -32,7 +32,7 @@ const TestimonialsSection = () => {
             const approxIdx = Math.round(el.scrollLeft / (el.firstElementChild?.clientWidth || el.clientWidth));
             setActiveReviewIdx(Math.min(HOME_TESTIMONIALS.length - 1, Math.max(0, approxIdx)));
           }}
-          className="flex overflow-x-auto snap-x snap-mandatory md:grid md:grid-cols-3 gap-6 sm:gap-8 pt-14 pb-4 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 scrollbar-hide"
+          className="flex overflow-x-auto snap-x snap-mandatory md:grid md:grid-cols-3 gap-5 sm:gap-8 pt-14 pb-8 -mx-4 px-4 md:mx-0 md:px-0 md:pb-6 scrollbar-hide"
         >
           {HOME_TESTIMONIALS.map((t, index) => (
             <motion.div
@@ -41,7 +41,7 @@ const TestimonialsSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className="w-[82vw] max-w-[340px] shrink-0 snap-center md:w-auto md:max-w-none relative rounded-3xl bg-white dark:bg-gray-800/95 border border-gray-200/90 dark:border-gray-700/80 shadow-xl px-6 pb-8 pt-16 text-center flex flex-col justify-between"
+              className="w-[88vw] max-w-[344px] shrink-0 snap-center md:w-auto md:max-w-none relative rounded-3xl bg-white dark:bg-gray-800/95 border border-gray-200/90 dark:border-gray-700/80 shadow-xl px-6 pb-8 pt-16 text-center flex flex-col justify-between"
             >
               <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full p-1 bg-gradient-to-br from-teal-500 to-cyan-500 shadow-lg">
                 <div className="w-full h-full rounded-full overflow-hidden bg-slate-50 dark:bg-gray-900 border-2 border-white dark:border-gray-800">
@@ -75,14 +75,12 @@ const TestimonialsSection = () => {
                   ))}
                 </div>
 
-                <div className="relative px-3">
-                  <FaQuoteLeft className="inline-block text-lg text-teal-500/30 dark:text-teal-400/25 mr-2 -mt-2 align-top" />
+                <div className="relative px-2">
+                  <FaQuoteLeft className="inline-block text-sm text-teal-500/40 dark:text-teal-400/35 mr-1.5 -mt-1 align-top" />
                   <span className="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
                     {t.text}
                   </span>
-                  <div className="flex justify-end mt-1">
-                    <FaQuoteRight className="text-lg text-teal-500/30 dark:text-teal-400/25" />
-                  </div>
+                  <FaQuoteRight className="inline-block text-sm text-teal-500/40 dark:text-teal-400/35 ml-1.5 mt-1 align-bottom" />
                 </div>
               </div>
             </motion.div>

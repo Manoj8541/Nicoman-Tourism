@@ -545,12 +545,12 @@ const Vlogs = () => {
             <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 md:w-[5.25rem] md:h-[5.25rem] rounded-2xl md:rounded-3xl bg-gradient-to-br from-teal-500 to-cyan-500 text-white shadow-lg shadow-teal-500/30 shrink-0">
               <FaPlay className="text-2xl sm:text-3xl md:text-4xl ml-1 text-white" />
             </div>
-            <h1 className="text-4xl md:text-6xl font-black text-gray-900 dark:text-white">
-              Stories from <span className="gradient-text">the Isles</span>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 dark:text-white">
+              Stories from <span className="gradient-text whitespace-nowrap">the Isles</span>
             </h1>
           </div>
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            From reef dives to culture vibes, experience Andamon &amp; Nicobar life straight from real traveler stories.
+            From reef dives to culture vibes, experience Andaman &amp; Nicobar life straight from real traveler stories.
           </p>
         </motion.div>
 

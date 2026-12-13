@@ -172,15 +172,15 @@ const MustVisitSection = () => {
 
         {/* MOBILE ONLY (< md) */}
         <div className="md:hidden">
-          <div className="relative h-[410px] w-full max-w-[360px] mx-auto pt-1">
+          <div className="relative h-[405px] w-full max-w-[344px] mx-auto pt-1">
             {MUST_VISIT_PLACES.map((place, origIdx) => {
               const slot = placeOrder.indexOf(origIdx);
               const isFront = slot === 0;
               const stackState = [
                 { x: 0, y: 0, scale: 1, rotate: 0, zIndex: 30, opacity: 1 },
-                { x: 18, y: 12, scale: 0.94, rotate: 3, zIndex: 20, opacity: 0.94 },
-                { x: 34, y: 24, scale: 0.88, rotate: 6, zIndex: 10, opacity: 0.86 },
-              ][slot] || { x: 34, y: 24, scale: 0.88, rotate: 6, zIndex: 10, opacity: 0.86 };
+                { x: 10, y: 10, scale: 0.95, rotate: 2, zIndex: 20, opacity: 0.94 },
+                { x: 20, y: 20, scale: 0.9, rotate: 4, zIndex: 10, opacity: 0.86 },
+              ][slot] || { x: 20, y: 20, scale: 0.9, rotate: 4, zIndex: 10, opacity: 0.86 };
 
               return (
                 <motion.div
@@ -208,7 +208,7 @@ const MustVisitSection = () => {
                   }}
                   transition={{ type: 'spring', stiffness: 250, damping: 24 }}
                   onClick={() => !isFront && bringPlaceToFront(origIdx)}
-                  className={`absolute left-0 top-0 w-[calc(100%-34px)] h-[375px] rounded-[28px] overflow-hidden shadow-2xl border-2 border-white/95 dark:border-gray-700 select-none ${
+                  className={`absolute left-0 top-0 w-[calc(100%-20px)] h-[370px] rounded-[28px] overflow-hidden shadow-2xl border-2 border-white/95 dark:border-gray-700 select-none ${
                     isFront ? 'cursor-grab active:cursor-grabbing touch-pan-y' : 'cursor-pointer brightness-90'
                   }`}
                 >

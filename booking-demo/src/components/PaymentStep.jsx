@@ -144,75 +144,75 @@ export default function PaymentStep({ params, bookingData, onConflict, onConfirm
 
       const persistSpec = isRental
         ? {
-            table: 'rental_bookings',
-            apiEndpoint: '/api/rental-bookings',
-            idPrefix: 'rnt',
+          table: 'rental_bookings',
+          apiEndpoint: '/api/rental-bookings',
+          idPrefix: 'rnt',
+          payload: {
+            user_id: isUUID(params.userId) ? params.userId : null,
+            station_id: bookingData.stationId || params.stationId || 'stn-havelock-jetty',
+            station_name: bookingData.stationName || decodeURIComponent(params.stationName || params.name || 'Havelock Jetty Main Hub'),
+            pickup_hub: bookingData.pickupStation || decodeURIComponent(params.pickup_hub || 'Havelock Jetty Main Hub'),
+            return_hub: bookingData.returnStation || bookingData.pickupStation || 'Same Hub',
+            landmark: bookingData.stationLandmark || decodeURIComponent(params.landmark || 'Govind Nagar Jetty Exit Counter'),
+            phone: bookingData.stationPhone || decodeURIComponent(params.phone || '+91 94742 82001'),
+            booking_ref: generatedRef,
+            island: decodeURIComponent(params.island || 'Havelock Island'),
+            pickup_date: bookingData.dates.checkIn,
+            return_date: bookingData.dates.checkOut,
+            total_days: bookingData.dates.daysCount || 1,
+            vehicles: bookingData.totalVehicles || userSelected.length || 1,
+            vehicle_name: bookingData.vehicleSummary || decodeURIComponent(params.name || 'Island Rental Fleet'),
+            items: bookingData.selectedRentalItems || [],
+            driver_name: bookingData.guestName,
+            driver_email: bookingData.guestEmail,
+            driver_phone: bookingData.guestPhone || null,
+            dl_number: bookingData.dlNumber || 'DL-PENDING',
+            total_amount: bookingData.totalPrice,
+            status: 'confirmed',
+          },
+        }
+        : isHotel
+          ? {
+            table: 'bookings',
+            apiEndpoint: '/api/bookings',
+            idPrefix: 'htl',
             payload: {
               user_id: isUUID(params.userId) ? params.userId : null,
-              station_id: bookingData.stationId || params.stationId || 'stn-havelock-jetty',
-              station_name: bookingData.stationName || decodeURIComponent(params.stationName || params.name || 'Havelock Jetty Main Hub'),
-              pickup_hub: bookingData.pickupStation || decodeURIComponent(params.pickup_hub || 'Havelock Jetty Main Hub'),
-              return_hub: bookingData.returnStation || bookingData.pickupStation || 'Same Hub',
-              landmark: bookingData.stationLandmark || decodeURIComponent(params.landmark || 'Govind Nagar Jetty Exit Counter'),
-              phone: bookingData.stationPhone || decodeURIComponent(params.phone || '+91 94742 82001'),
+              hotel_id: isUUID(params.id) ? params.id : null,
+              hotel_name: decodeURIComponent(params.name || 'Hotel Accommodation'),
               booking_ref: generatedRef,
-              island: decodeURIComponent(params.island || 'Havelock Island'),
-              pickup_date: bookingData.dates.checkIn,
-              return_date: bookingData.dates.checkOut,
-              total_days: bookingData.dates.daysCount || 1,
-              vehicles: bookingData.totalVehicles || userSelected.length || 1,
-              vehicle_name: bookingData.vehicleSummary || decodeURIComponent(params.name || 'Island Rental Fleet'),
-              items: bookingData.selectedRentalItems || [],
-              driver_name: bookingData.guestName,
-              driver_email: bookingData.guestEmail,
-              driver_phone: bookingData.guestPhone || null,
-              dl_number: bookingData.dlNumber || 'DL-PENDING',
+              guest_name: bookingData.guestName,
+              guest_email: bookingData.guestEmail,
+              guest_phone: bookingData.guestPhone || null,
+              check_in: bookingData.dates.checkIn,
+              check_out: bookingData.dates.checkOut,
+              guests: Number(params.guests) || userSelected.length || 1,
+              rooms: userSelected.length,
               total_amount: bookingData.totalPrice,
               status: 'confirmed',
             },
           }
-        : isHotel
-          ? {
-              table: 'bookings',
-              apiEndpoint: '/api/bookings',
-              idPrefix: 'htl',
-              payload: {
-                user_id: isUUID(params.userId) ? params.userId : null,
-                hotel_id: isUUID(params.id) ? params.id : null,
-                hotel_name: decodeURIComponent(params.name || 'Hotel Accommodation'),
-                booking_ref: generatedRef,
-                guest_name: bookingData.guestName,
-                guest_email: bookingData.guestEmail,
-                guest_phone: bookingData.guestPhone || null,
-                check_in: bookingData.dates.checkIn,
-                check_out: bookingData.dates.checkOut,
-                guests: Number(params.guests) || userSelected.length || 1,
-                rooms: userSelected.length,
-                total_amount: bookingData.totalPrice,
-                status: 'confirmed',
-              },
-            }
           : {
-              table: 'ferry_bookings',
-              apiEndpoint: '/api/ferry-bookings',
-              idPrefix: 'fry',
-              payload: {
-                user_id: isUUID(params.userId) ? params.userId : null,
-                schedule_id: isUUID(params.id) ? params.id : null,
-                booking_ref: generatedRef,
-                ship_name: decodeURIComponent(params.name || 'Express Ferry'),
-                from: decodeURIComponent(params.from || 'Port Blair'),
-                to: decodeURIComponent(params.to || 'Havelock Island'),
-                travel_date: bookingData.dates.date,
-                departure_time: params.departure_time || '08:00 AM',
-                seats: userSelected.length,
-                passenger_name: bookingData.guestName,
-                passenger_email: bookingData.guestEmail,
-                passenger_phone: bookingData.guestPhone || null,
-                total_amount: bookingData.totalPrice,
-                status: 'confirmed',
-              },
-            };
+            table: 'ferry_bookings',
+            apiEndpoint: '/api/ferry-bookings',
+            idPrefix: 'fry',
+            payload: {
+              user_id: isUUID(params.userId) ? params.userId : null,
+              schedule_id: isUUID(params.id) ? params.id : null,
+              booking_ref: generatedRef,
+              ship_name: decodeURIComponent(params.name || 'Express Ferry'),
+              from: decodeURIComponent(params.from || 'Port Blair'),
+              to: decodeURIComponent(params.to || 'Havelock Island'),
+              travel_date: bookingData.dates.date,
+              departure_time: params.departure_time || '08:00 AM',
+              seats: userSelected.length,
+              passenger_name: bookingData.guestName,
+              passenger_email: bookingData.guestEmail,
+              passenger_phone: bookingData.guestPhone || null,
+              total_amount: bookingData.totalPrice,
+              status: 'confirmed',
+            },
+          };
 
       const savedRecord = await persistBookingWithFallback(persistSpec);
 
@@ -319,7 +319,7 @@ export default function PaymentStep({ params, bookingData, onConflict, onConfirm
                 className="btn-outline btn-back"
                 style={{ cursor: isProcessing ? 'not-allowed' : 'pointer' }}
               >
-                ← Previous
+                Previous
               </button>
             )}
             <button type="submit" className="btn-primary btn-next" disabled={!isFormValid || isProcessing}>

@@ -355,7 +355,7 @@ export default function AvailabilityStep({ params, conflictNotice, onNext }) {
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.4rem 0.75rem', background: '#F8FAFC', borderRadius: '8px', marginBottom: '0.75rem', fontSize: '0.75rem', color: '#64748B' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.35rem 0.75rem', padding: '0.45rem 0.75rem', background: '#F8FAFC', borderRadius: '8px', marginBottom: '0.75rem', fontSize: '0.75rem', color: '#64748B' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22C55E', display: 'inline-block' }} />
             Real-Time Availability Active
@@ -455,7 +455,7 @@ export default function AvailabilityStep({ params, conflictNotice, onNext }) {
                 </div>
               </div>
               <div className="selection-price-total">
-                Total: <span>{'\u20B9'}{totalPrice.toLocaleString('en-IN')}</span>
+                Total ({isHotel ? `${durationCount} ${durationCount > 1 ? 'nights' : 'night'}` : '1 trip'}): <span>{'\u20B9'}{totalPrice.toLocaleString('en-IN')}</span>
               </div>
             </>
           )}

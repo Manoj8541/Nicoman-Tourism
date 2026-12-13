@@ -98,9 +98,12 @@ const Ferries = () => {
         </motion.div>
 
         {toggle === 'map' && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="flex flex-wrap justify-center gap-2 mb-8">
-            <MdFilterList className="self-center text-gray-400 text-lg mr-1" />
-            <div className="flex flex-wrap gap-2">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="flex items-center justify-center flex-wrap gap-2 mb-8">
+            <div className="inline-flex items-center gap-1.5 text-gray-400 text-xs font-semibold mr-1">
+              <MdFilterList className="text-base" />
+              <span className="sm:hidden">Filter:</span>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
               {FERRY_FILTERS.map(({ key, label }) => {
                 const isActive = filter === key;
                 return (

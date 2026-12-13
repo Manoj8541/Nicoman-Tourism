@@ -63,7 +63,7 @@ const WhyChooseSection = () => {
               className="dark:hidden absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, #ffffff 0%, #ffffff 25%, rgba(255,255,255,0.88) 31%, rgba(255,255,255,0.42) 40%, rgba(255,255,255,0.12) 49%, rgba(255,255,255,0) 58%, rgba(255,255,255,0) 100%)',
+                  'linear-gradient(90deg, #ffffff 0%, #ffffff 25%, rgba(255,255,255,0.88) 31%, rgba(15,23,42,0.52) 45%, rgba(15,23,42,0.62) 100%)',
               }}
             />
 
@@ -71,7 +71,7 @@ const WhyChooseSection = () => {
               className="hidden dark:block absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, #0b1120 0%, #0b1120 25%, rgba(11,17,32,0.88) 31%, rgba(11,17,32,0.42) 40%, rgba(11,17,32,0.12) 49%, rgba(11,17,32,0) 58%, rgba(11,17,32,0) 100%)',
+                  'linear-gradient(90deg, #0b1120 0%, #0b1120 25%, rgba(11,17,32,0.88) 31%, rgba(11,17,32,0.52) 45%, rgba(11,17,32,0.62) 100%)',
               }}
             />
           </div>
@@ -165,7 +165,7 @@ const WhyChooseSection = () => {
               <div className="flex items-center justify-end">
                 <Link
                   to={activeFeature.path}
-                  className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-transparent hover:bg-transparent backdrop-blur-sm border border-white/65 hover:border-white text-white font-bold text-xs sm:text-sm transition-all shadow-md"
+                  className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-slate-950/50 hover:bg-slate-950/70 backdrop-blur-md border border-white/75 hover:border-white text-white font-bold text-xs sm:text-sm transition-all shadow-lg"
                 >
                   <span>Explore {activeFeature.label}</span>
                   <FaArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />

@@ -615,35 +615,25 @@ const SignupForm = ({ onSwitch, onSuccess }) => {
               </div>
 
               {/* Confirm Password */}
-              <div className="relative">
-                <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-                <input
+              <div>
+                <PasswordInput
                   id="signup-confirm-password"
-                  type="password"
                   placeholder="Confirm password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  className={`w-full pl-11 pr-12 py-3.5 rounded-xl border-2 transition-all duration-300 outline-none
-                    bg-white/60 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-gray-400
-                    focus:ring-2 focus:ring-teal-500/20 ${confirmPassword === ''
-                      ? 'border-gray-200 dark:border-gray-600 focus:border-teal-500'
+                  className={
+                    confirmPassword === ''
+                      ? ''
                       : passwordsMatch
-                        ? 'border-teal-500 focus:border-teal-500'
-                        : 'border-red-400 focus:border-red-400 focus:ring-red-400/20'
-                    }`}
+                        ? '!border-teal-500 focus:!border-teal-500'
+                        : '!border-red-400 focus:!border-red-400 focus:!ring-red-400/20'
+                  }
                 />
-                {/* Match indicator icon */}
                 {confirmPassword && (
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2">
-                    {passwordsMatch
-                      ? <FaCheckCircle className="text-teal-500" />
-                      : <FaTimesCircle className="text-red-400" />}
-                  </span>
-                )}
-                {/* Match message */}
-                {confirmPassword && !passwordsMatch && (
-                  <p className="text-xs text-red-500 mt-1 ml-1">Passwords do not match</p>
+                  <p className={`text-xs mt-1 ml-1 flex items-center gap-1.5 ${passwordsMatch ? 'text-teal-600 dark:text-teal-400' : 'text-red-500'}`}>
+                    {passwordsMatch ? <FaCheckCircle className="text-[11px]" /> : <FaTimesCircle className="text-[11px]" />}
+                    <span>{passwordsMatch ? 'Passwords match' : 'Passwords do not match'}</span>
+                  </p>
                 )}
               </div>
 
@@ -689,7 +679,10 @@ const SignupForm = ({ onSwitch, onSuccess }) => {
                     onSuccess={setTurnstileToken}
                     onError={() => setTurnstileToken('')}
                     onExpire={() => setTurnstileToken('')}
-                    options={{ theme: 'auto', size: 'normal' }}
+                    options={{
+                      theme: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                      size: 'normal',
+                    }}
                   />
                 </div>
               )}
@@ -768,7 +761,7 @@ const Auth = () => {
   const tabLabel = mode === 'signup' ? 'Create Account' : mode === 'forgot' ? 'Reset Password' : 'Sign In';
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 pt-28 sm:pt-32 pb-32 sm:pb-40 relative">
+    <div className="min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 pt-24 sm:pt-28 pb-16 relative">
       {/* Background blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl" />

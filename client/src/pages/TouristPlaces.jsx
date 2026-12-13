@@ -108,8 +108,8 @@ const FALLBACK_PLACES = [
   { id: 8, name: 'Cellular Jail', lat: 11.6741, lng: 92.7477, category: 'Historic', rating: 4.7, location: 'Port Blair', description: "Colonial-era prison and symbol of India's independence struggle.", image: 'https://images.unsplash.com/photo-1721231564051-3b44b8058a9e?q=80&w=1074&auto=format&fit=crop', bestTime: 'Year Round' },
 ];
 
-const MAP_CENTER = [11.9, 92.85];
-const MAP_ZOOM = 9;
+const MAP_CENTER = [11.95, 92.85];
+const MAP_ZOOM = 10;
 const PIN_DELAY = 190; // ms between each staggered pin
 
 // ── Custom divIcon factory ─────────────────────────────────────────────────────
@@ -438,7 +438,7 @@ export default function TouristPlaces() {
             </h1>
           </div>
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            {apiLoading ? 'Loading places…' : `From quiet turquoise lagoons to centuries-old ruins. explore ${places.length} spots on the map with a single tap.`}
+            {apiLoading ? 'Loading places…' : `From quiet turquoise lagoons to centuries-old ruins — explore ${places.length} spots on the map with a single tap.`}
           </p>
         </motion.div>
 
@@ -458,7 +458,7 @@ export default function TouristPlaces() {
               onChange={e => { setSearch(e.target.value); setShowDrop(true); }}
               onFocus={() => setShowDrop(true)}
               onBlur={() => setTimeout(() => setShowDrop(false), 160)}
-              placeholder="Search a beach, island, or viewpoint..."
+              placeholder="Search beach, island, or spot..."
               className="w-full pl-11 pr-10 py-3.5 rounded-2xl border-2 border-gray-200
                 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white
                 placeholder:text-gray-400 shadow-lg
@@ -583,7 +583,7 @@ export default function TouristPlaces() {
           </MapContainer>
 
           {/* Status label */}
-          <div className="absolute bottom-4 left-4 z-[400]">
+          <div className="absolute top-3 left-14 z-[400]">
             <AnimatePresence mode="wait">
               <motion.span
                 key={apiLoading ? 'api' : phase}
@@ -591,8 +591,8 @@ export default function TouristPlaces() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.25 }}
-                className="px-3 py-1.5 bg-black/55 backdrop-blur-sm rounded-full
-                  text-white text-xs font-medium inline-block"
+                className="px-3 py-1.5 bg-black/60 backdrop-blur-sm rounded-full
+                  text-white text-xs font-medium inline-block shadow"
               >
                 {apiLoading ? 'Fetching places…' : STATUS[phase]}
               </motion.span>
@@ -629,7 +629,7 @@ export default function TouristPlaces() {
           initial={{ opacity: 0 }}
           animate={{ opacity: phase >= PH.PULSING ? 1 : 0 }}
           transition={{ delay: 0.3 }}
-          className="text-center text-xs text-gray-400 dark:text-gray-600 mt-3"
+          className="text-center text-xs text-gray-500 dark:text-gray-400 mt-3"
         >
           Showing {visibleIds.length} of {places.length} places · {inBounds.length} in current view
         </motion.p>

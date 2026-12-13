@@ -284,10 +284,10 @@ const Hotels = () => {
             {filteredHotels.map((hotel, index) => (
               <motion.div
                 key={hotel.id}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="group"
+                transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.2) }}
+                className="group h-full"
               >
                 <div className="card overflow-hidden h-full flex flex-col">
                   {/* Image */}
@@ -300,19 +300,19 @@ const Hotels = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
                     {/* Price Badge */}
-                    <div className="absolute top-4 right-4">
-                      <div className="px-4 py-2 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg">
-                        <div className="flex items-center gap-1">
-                          <FaRupeeSign className="text-teal-600" />
-                          <span className="text-2xl font-black text-gray-900">{hotel.price.toLocaleString()}</span>
+                    <div className="absolute top-3 right-3">
+                      <div className="px-2.5 py-1.5 bg-white/95 backdrop-blur-sm rounded-xl shadow-md">
+                        <div className="flex items-center gap-0.5">
+                          <FaRupeeSign className="text-teal-600 text-xs" />
+                          <span className="text-lg font-black text-gray-900">{hotel.price.toLocaleString()}</span>
                         </div>
-                        <p className="text-xs text-gray-500 text-right">per night</p>
+                        <p className="text-[10px] text-gray-500 text-right leading-none">per night</p>
                       </div>
                     </div>
 
                     {/* Category Badge & Maintenance Badge */}
-                    <div className="absolute top-4 left-4 flex items-center gap-1.5 flex-wrap">
-                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${hotel.category === 'Ultra Luxury' ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white' :
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[58%]">
+                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${hotel.category === 'Ultra Luxury' ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white' :
                         hotel.category === 'Luxury' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' :
                           hotel.category === 'Premium' ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white' :
                             'bg-gray-200 text-gray-700'

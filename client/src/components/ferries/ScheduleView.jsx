@@ -247,7 +247,7 @@ export default function ScheduleView({ routes }) {
                 type="text"
                 value={shipQuery}
                 onChange={(e) => setShipQuery(e.target.value)}
-                placeholder="Search ship name (e.g. Makruzz, Nautika)..."
+                placeholder="Search ship or port..."
                 className="w-full pl-9 sm:pl-10 pr-8 py-3 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 text-sm font-medium focus:outline-none"
               />
               {shipQuery && (
