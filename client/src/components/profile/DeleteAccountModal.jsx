@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaTimes,
@@ -57,6 +57,26 @@ export default function DeleteAccountModal({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [show, deletingAccount, onClose]);
+
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains('dark'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const turnstileTheme = isDark ? 'dark' : 'light';
+
+  useEffect(() => {
+    setTurnstileToken('');
+  }, [turnstileTheme, setTurnstileToken]);
 
   const isPhraseMatched =
     confirmText.trim() === 'DELETE MY ACCOUNT' ||
@@ -274,11 +294,12 @@ export default function DeleteAccountModal({
                       </p>
                       <div className="flex justify-center min-h-[65px] items-center">
                         <Turnstile
+                          key={`delete-turnstile-${turnstileTheme}`}
                           siteKey={turnstileSiteKey}
                           onSuccess={(tok) => setTurnstileToken(tok)}
                           onError={() => setTurnstileToken('')}
                           onExpire={() => setTurnstileToken('')}
-                          options={{ theme: 'auto', size: 'compact' }}
+                          options={{ theme: turnstileTheme, size: 'compact' }}
                         />
                       </div>
                     </div>

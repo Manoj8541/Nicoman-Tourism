@@ -179,34 +179,9 @@ body {
   color: var(--accent-hover);
   border: 1px solid var(--accent-border);
   white-space: nowrap;
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
   flex-shrink: 0;
-}
-
-.brand-back-link {
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.35rem 0.7rem;
-  border-radius: 9999px;
-  background: #F1F5F9;
-  color: #334155;
-  border: 1px solid #CBD5E1;
-  text-decoration: none;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
-
-.brand-back-link:hover {
-  background: var(--accent-light);
-  color: var(--accent-hover);
-  border-color: var(--accent-border);
 }
 
 .main-content {

@@ -138,7 +138,7 @@ const Footer = () => {
               <li>
                 <button
                   onClick={() => window.dispatchEvent(new CustomEvent('open-travel-advisory'))}
-                  className="text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-2 group text-left text-sm"
+                  className="text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-2 group text-left"
                   id="footer-advisory-btn"
                 >
                   <span className="w-2 h-2 bg-amber-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />

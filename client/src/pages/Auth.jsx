@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -10,7 +10,29 @@ import { Turnstile } from '@marsidev/react-turnstile';
 import { useGoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
+
+// Track actual resolved ('light' | 'dark') DOM theme so third-party iframes like Turnstile re-skin on live mode switches
+const useResolvedTurnstileTheme = () => {
+  const { theme } = useTheme();
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains('dark'));
+    sync();
+
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [theme]);
+
+  return isDark ? 'dark' : 'light';
+};
 
 // ─── Spring config for the panel slide ───────────────────────────────────────
 const spring = { type: 'spring', stiffness: 300, damping: 28 };
@@ -455,6 +477,11 @@ const SignupForm = ({ onSwitch, onSuccess }) => {
   const [done, setDone] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const turnstileTheme = useResolvedTurnstileTheme();
+
+  useEffect(() => {
+    setTurnstileToken('');
+  }, [turnstileTheme]);
 
   const strength = getStrength(password);
   const allConditionsMet = Object.values(strength).every(Boolean);
@@ -675,12 +702,13 @@ const SignupForm = ({ onSwitch, onSuccess }) => {
               {turnstileSiteKey && (
                 <div className="flex justify-center">
                   <Turnstile
+                    key={`signup-turnstile-${turnstileTheme}`}
                     siteKey={turnstileSiteKey}
                     onSuccess={setTurnstileToken}
                     onError={() => setTurnstileToken('')}
                     onExpire={() => setTurnstileToken('')}
                     options={{
-                      theme: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                      theme: turnstileTheme,
                       size: 'normal',
                     }}
                   />

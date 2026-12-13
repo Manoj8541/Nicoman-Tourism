@@ -63,7 +63,7 @@ const WhyChooseSection = () => {
               className="dark:hidden absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, #ffffff 0%, #ffffff 25%, rgba(255,255,255,0.88) 31%, rgba(15,23,42,0.52) 45%, rgba(15,23,42,0.62) 100%)',
+                  'linear-gradient(90deg, #ffffff 0%, #ffffff 25%, rgba(255,255,255,0.88) 31%, rgba(255,255,255,0.42) 40%, rgba(255,255,255,0.12) 49%, rgba(255,255,255,0) 58%, rgba(255,255,255,0) 100%)',
               }}
             />
 
@@ -71,7 +71,7 @@ const WhyChooseSection = () => {
               className="hidden dark:block absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, #0b1120 0%, #0b1120 25%, rgba(11,17,32,0.88) 31%, rgba(11,17,32,0.52) 45%, rgba(11,17,32,0.62) 100%)',
+                  'linear-gradient(90deg, #0b1120 0%, #0b1120 25%, rgba(11,17,32,0.88) 31%, rgba(11,17,32,0.42) 40%, rgba(11,17,32,0.12) 49%, rgba(11,17,32,0) 58%, rgba(11,17,32,0) 100%)',
               }}
             />
           </div>
