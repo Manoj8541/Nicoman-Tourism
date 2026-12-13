@@ -27,7 +27,7 @@ export const EMAIL_ASSETS = {
   replyIcon: `${EMAIL_PUBLIC_BASE}/email/reply.png`,
   restoreIcon: `${EMAIL_PUBLIC_BASE}/email/restore.png`,
   deleteIcon: `${EMAIL_PUBLIC_BASE}/email/delete.png`,
-  portalLogo: `${EMAIL_PUBLIC_BASE}/vite.svg`,
+  portalLogo: `${EMAIL_PUBLIC_BASE}/favicon.svg`,
   githubIcon: `${EMAIL_PUBLIC_BASE}/email/github.png`,
 };
 
@@ -126,7 +126,7 @@ const renderEmailShell = ({
             </td>
           </tr>
 
-          <!-- ===== 5. FOOTER (Portal vite.svg & GitHub Icons) ===== -->
+          <!-- ===== 5. FOOTER (Portal favicon.svg & GitHub Icons) ===== -->
           <tr>
             <td align="center" bgcolor="${footerBg}"
               style="background:${footerBg}; border-top:1px solid ${footerBorder}; padding:22px 24px 20px;">
