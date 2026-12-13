@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaPhone, FaEnvelope, FaMapMarkerAlt, FaArrowUp, FaGithub, FaBriefcase } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaArrowUp, FaGithub, FaBriefcase } from 'react-icons/fa';
 import { GiIsland } from 'react-icons/gi';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 
@@ -174,7 +174,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center space-x-3">
                 <div className="p-2 bg-teal-500/15 dark:bg-teal-500/20 rounded-lg flex-shrink-0">
-                  <FaPhone className="text-teal-600 dark:text-teal-400" />
+                  <FaPhoneAlt className="text-teal-600 dark:text-teal-400" />
                 </div>
                 <p className="text-gray-600 dark:text-gray-400">
                   <a

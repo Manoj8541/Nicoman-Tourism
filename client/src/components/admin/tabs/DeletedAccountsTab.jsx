@@ -5,7 +5,7 @@ import {
   FaPlus, FaEdit, FaTrash, FaCheck, FaTimes, FaReply,
   FaCheckCircle, FaTimesCircle, FaClock, FaStar, FaRupeeSign,
   FaSearch, FaBell, FaUserShield, FaEye, FaEyeSlash,
-  FaShieldAlt, FaRedo, FaTicketAlt, FaPhone, FaUser, FaUserFriends,
+  FaShieldAlt, FaRedo, FaTicketAlt, FaPhoneAlt, FaUser, FaUserFriends,
   FaExclamationTriangle, FaUserSlash, FaUndoAlt, FaTrashAlt,
   FaInfoCircle
 } from 'react-icons/fa';
@@ -172,7 +172,7 @@ export default function DeletedAccountsTab() {
                       <span className="text-xs text-gray-400 font-mono">{account.email}</span>
                       {account.phone && (
                         <span className="text-[11px] text-teal-600 dark:text-teal-400 font-semibold inline-flex items-center gap-1 bg-teal-50 dark:bg-teal-900/30 px-2 py-0.5 rounded-lg">
-                          <FaPhone size={9} /> {account.phone}
+                          <FaPhoneAlt size={9} /> {account.phone}
                         </span>
                       )}
                     </div>

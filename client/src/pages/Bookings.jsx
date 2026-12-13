@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaHotel, FaShip, FaMotorcycle, FaCalendarAlt, FaCheckCircle, FaTimesCircle, FaClock,
   FaMapMarkerAlt, FaCompass, FaRupeeSign, FaPrint, FaTimes, FaSearch,
-  FaTicketAlt, FaCopy, FaBed, FaUser, FaPhone, FaEnvelope, FaExternalLinkAlt,
+  FaTicketAlt, FaCopy, FaBed, FaUser, FaPhoneAlt, FaEnvelope, FaExternalLinkAlt,
   FaArrowRight, FaFilter, FaExclamationTriangle, FaTrash, FaCheck
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';

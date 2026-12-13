@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaUser,
   FaEnvelope,
-  FaPhone,
+  FaPhoneAlt,
   FaEdit,
   FaSave,
   FaTimes,
@@ -437,7 +437,7 @@ const Profile = () => {
             <div className="p-3.5 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FaPhone className="text-teal-500 flex-shrink-0" size={13} />
+                  <FaPhoneAlt className="text-teal-500 flex-shrink-0" size={13} />
                   <p className="text-[10px] text-gray-400 uppercase tracking-wide font-bold">Phone Number</p>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import {
   FaPlus, FaEdit, FaTrash, FaCheck, FaTimes, FaReply,
   FaCheckCircle, FaTimesCircle, FaClock, FaStar, FaRupeeSign,
   FaSearch, FaBell, FaUserShield, FaEye, FaEyeSlash,
-  FaShieldAlt, FaRedo, FaTicketAlt, FaPhone, FaUser, FaUserFriends,
+  FaShieldAlt, FaRedo, FaTicketAlt, FaPhoneAlt, FaUser, FaUserFriends,
   FaExclamationTriangle, FaUserSlash, FaUndoAlt, FaTrashAlt,
   FaInfoCircle
 } from 'react-icons/fa';
@@ -227,7 +227,7 @@ export default function ManageAdminsTab() {
               <p className="text-xs text-gray-500 truncate">{admin.email}</p>
               {admin.phone && (
                 <p className="text-[11px] text-teal-600 dark:text-teal-400 font-semibold flex items-center gap-1 mt-0.5">
-                  <FaPhone size={9} /> {admin.phone}
+                  <FaPhoneAlt size={9} /> {admin.phone}
                 </p>
               )}
             </div>

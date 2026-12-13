@@ -5,7 +5,7 @@ import {
   FaPlus, FaEdit, FaTrash, FaCheck, FaTimes, FaReply,
   FaCheckCircle, FaTimesCircle, FaClock, FaStar, FaRupeeSign,
   FaSearch, FaBell, FaUserShield, FaEye, FaEyeSlash,
-  FaShieldAlt, FaRedo, FaTicketAlt, FaPhone, FaUser, FaUserFriends,
+  FaShieldAlt, FaRedo, FaTicketAlt, FaPhoneAlt, FaUser, FaUserFriends,
   FaExclamationTriangle, FaUserSlash, FaUndoAlt, FaTrashAlt,
   FaInfoCircle
 } from 'react-icons/fa';

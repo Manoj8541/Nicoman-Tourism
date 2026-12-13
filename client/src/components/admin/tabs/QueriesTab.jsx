@@ -5,7 +5,7 @@ import {
   FaPlus, FaEdit, FaTrash, FaCheck, FaTimes, FaReply,
   FaCheckCircle, FaTimesCircle, FaClock, FaStar, FaRupeeSign,
   FaSearch, FaBell, FaUserShield, FaEye, FaEyeSlash,
-  FaShieldAlt, FaRedo, FaTicketAlt, FaPhone, FaUser, FaUserFriends,
+  FaShieldAlt, FaRedo, FaTicketAlt, FaPhoneAlt, FaUser, FaUserFriends,
   FaExclamationTriangle, FaUserSlash, FaUndoAlt, FaTrashAlt,
   FaInfoCircle
 } from 'react-icons/fa';
@@ -277,7 +277,7 @@ export default function QueriesTab() {
                     <span className="text-xs text-gray-400">{q.email}</span>
                     {(q.user_phone || q.phone) && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 px-2 py-0.5 rounded-lg">
-                        <FaPhone size={9} /> {q.user_phone || q.phone}
+                        <FaPhoneAlt size={9} /> {q.user_phone || q.phone}
                       </span>
                     )}
                     {q.reply_token && (
