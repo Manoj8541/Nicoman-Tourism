@@ -2,8 +2,8 @@ name: Keep Supabase Active
 
 on:
   schedule:
-    # Runs every 4 days at 00:00 UTC.
-    - cron: '0 0 */4 * *'
+    # Runs every 5 days at 00:00 UTC.
+    - cron: '0 0 */5 * *'
   workflow_dispatch: # Allows manual run test from GitHub Actions tab
 
 jobs:
