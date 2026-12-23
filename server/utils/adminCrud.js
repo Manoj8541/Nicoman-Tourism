@@ -166,7 +166,6 @@ export async function updateConflictableBooking({
     ...(status && { status }),
     ...(maintenance_reason !== undefined && { maintenance_reason }),
     ...(refund_status !== undefined && { refund_status }),
-    updated_at: new Date().toISOString(),
   };
   if (new_unit) updatePayload.booking_ref = updatedRef;
 

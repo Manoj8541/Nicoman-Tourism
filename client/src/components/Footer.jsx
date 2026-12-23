@@ -19,7 +19,7 @@ const Footer = () => {
     // { icon: FaInstagram, href: '#', color: 'hover:bg-pink-600', label: 'Instagram' },
     // { icon: FaYoutube, href: '#', color: 'hover:bg-red-600', label: 'YouTube' },
     { icon: FaGithub, href: 'https://github.com/Manoj8541/Nicoman-Tourism', color: 'hover:bg-purple-900', label: 'GitHub Repository' },
-    { icon: FaBriefcase, href: '#', color: 'hover:bg-teal-600', label: 'Developer Portfolio' },
+    { icon: FaBriefcase, href: 'https://manoj8541.github.io', color: 'hover:bg-teal-600', label: 'Developer Portfolio' },
   ];
 
   return (
