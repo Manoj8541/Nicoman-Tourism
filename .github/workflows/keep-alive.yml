@@ -6,6 +6,9 @@ on:
     - cron: '0 0 */5 * *'
   workflow_dispatch: # Allows manual run test from GitHub Actions tab
 
+permissions:
+  actions: write
+
 jobs:
   ping:
     name: Ping Database & Backend
@@ -26,3 +29,13 @@ jobs:
             echo "ERROR: Received HTTP $HTTP_STATUS. Database was NOT touched — check Vercel logs."
             exit 1
           fi
+
+      - name: Trim old keep-alive runs (keep latest 6)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/runs?per_page=100" \
+            --jq '.workflow_runs[6:][].id' | while read -r run_id; do
+              [ -n "$run_id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$run_id" || true
+            done
