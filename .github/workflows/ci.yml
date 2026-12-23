@@ -9,20 +9,26 @@ jobs:
     name: Vitest Suite & Fullstack Build
     runs-on: ubuntu-latest
 
+    env:
+      VITE_SUPABASE_URL: https://placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: placeholder-anon-key
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install client dependencies
-        run: npm install --prefix client
+        working-directory: client
+        run: npm install
 
       - name: Run 59 Vitest tests
-        run: npm --prefix client exec vitest run
+        working-directory: client
+        run: npm test
 
       - name: Build booking-demo & client (node build.js)
         run: node build.js
