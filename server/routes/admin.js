@@ -50,6 +50,8 @@ registerTableCrud(router, {
   table: 'alerts',
   orderBy: 'created_at',
   ascending: false,
+  stripCreateTimestamps: true,
+  nullableFields: ['expires_at'],
 });
 
 // ── Feature Domain Routers ────────────────────────────────────────────────────

@@ -37,6 +37,34 @@ const ALERT_TYPE_STYLES = {
 };
 const BLANK_ALERT = { title: '', message: '', type: 'info', active: true, expires_at: '' };
 
+const getApiErrorMessage = (err, fallback) =>
+  err?.response?.data?.error || err?.message || fallback;
+
+const toLocalDateTimeInput = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const normalizeAlertPayload = (raw) => {
+  let expiresAt = null;
+  if (raw.expires_at) {
+    const parsed = new Date(raw.expires_at);
+    if (!Number.isNaN(parsed.getTime())) {
+      expiresAt = parsed.toISOString();
+    }
+  }
+  return {
+    title: raw.title.trim(),
+    message: raw.message.trim(),
+    type: raw.type,
+    active: Boolean(raw.active),
+    expires_at: expiresAt,
+  };
+};
+
 export default function AlertsTab() {
   const [alerts, setAlerts] = useState(adminCache.alerts || []);
   const [loading, setLoading] = useState(!adminCache.alerts);
@@ -53,8 +81,8 @@ export default function AlertsTab() {
       const list = Array.isArray(data) ? data : [];
       adminCache.alerts = list;
       setAlerts(list);
-    } catch {
-      if (!isSilent) toast.error('Failed to load alerts');
+    } catch (err) {
+      if (!isSilent) toast.error(getApiErrorMessage(err, 'Failed to load alerts'));
     } finally {
       setLoading(false);
     }
@@ -64,19 +92,22 @@ export default function AlertsTab() {
 
   const handleSave = async () => {
     if (!form.title.trim() || !form.message.trim()) return toast.error('Title and message are required');
-    
+
+    const payload = normalizeAlertPayload(form);
+
     // Instant Optimistic Update
-    const isAdding = !editing;
-    const tempId = isAdding ? 'temp-' + Date.now() : editing;
-    const optimisticAlert = { ...form, id: tempId, created_at: new Date().toISOString() };
+    const editingId = editing;
+    const isAdding = !editingId;
+    const tempId = isAdding ? 'temp-' + Date.now() : editingId;
+    const optimisticAlert = { ...payload, id: tempId, created_at: new Date().toISOString() };
 
     if (isAdding) {
       setAlerts(prev => [optimisticAlert, ...prev]);
       adminCache.alerts = [optimisticAlert, ...(adminCache.alerts || [])];
       toast.success('Alert posted!');
     } else {
-      setAlerts(prev => prev.map(a => a.id === editing ? optimisticAlert : a));
-      adminCache.alerts = (adminCache.alerts || []).map(a => a.id === editing ? optimisticAlert : a);
+      setAlerts(prev => prev.map(a => a.id === editingId ? { ...a, ...payload } : a));
+      adminCache.alerts = (adminCache.alerts || []).map(a => a.id === editingId ? { ...a, ...payload } : a);
       toast.success('Alert updated');
     }
     setForm(BLANK_ALERT);
@@ -85,17 +116,17 @@ export default function AlertsTab() {
     // Background sync
     try {
       const headers = await getAdminHeaders();
-      if (editing) {
-        await axios.put(`/api/admin/alerts?id=${editing}`, form, { headers });
+      if (editingId) {
+        await axios.put(`/api/admin/alerts?id=${editingId}`, payload, { headers });
       } else {
-        const { data } = await axios.post('/api/admin/alerts', form, { headers });
+        const { data } = await axios.post('/api/admin/alerts', payload, { headers });
         if (data?.id) {
           setAlerts(prev => prev.map(a => a.id === tempId ? data : a));
           adminCache.alerts = (adminCache.alerts || []).map(a => a.id === tempId ? data : a);
         }
       }
-    } catch {
-      toast.error('Failed to save alert');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to save alert'));
       load(false);
     }
   };
@@ -111,8 +142,8 @@ export default function AlertsTab() {
     try {
       const headers = await getAdminHeaders();
       await axios.delete(`/api/admin/alerts?id=${id}`, { headers });
-    } catch {
-      toast.error('Failed to delete alert');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to delete alert'));
       load(false);
     }
   };
@@ -127,9 +158,9 @@ export default function AlertsTab() {
     // Background sync
     try {
       const headers = await getAdminHeaders();
-      await axios.put(`/api/admin/alerts?id=${alert.id}`, { ...alert, active: nextActive }, { headers });
-    } catch {
-      toast.error('Failed to toggle alert');
+      await axios.put(`/api/admin/alerts?id=${alert.id}`, { active: nextActive }, { headers });
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to toggle alert'));
       load(false);
     }
   };
@@ -195,7 +226,11 @@ export default function AlertsTab() {
             <div className="flex-1 min-w-0">
               <p className="font-bold text-sm text-gray-900 dark:text-white">{alert.title}</p>
               <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{alert.message}</p>
-              <p className="text-[10px] text-gray-400 mt-1">{new Date(alert.created_at).toLocaleString()}</p>
+              <p className="text-[10px] text-gray-400 mt-1">
+                {new Date(alert.created_at).toLocaleString()}
+                {' · '}
+                {alert.expires_at ? `Expires: ${new Date(alert.expires_at).toLocaleString()}` : 'No expiry'}
+              </p>
             </div>
             <div className="flex gap-1.5 flex-shrink-0">
               <button onClick={() => toggleActive(alert)}
@@ -206,7 +241,7 @@ export default function AlertsTab() {
                 }`}>
                 {alert.active ? 'Active' : 'Off'}
               </button>
-              <button onClick={() => { setEditing(alert.id); setForm({ title: alert.title, message: alert.message, type: alert.type, active: alert.active, expires_at: alert.expires_at || '' }); }}
+              <button onClick={() => { setEditing(alert.id); setForm({ title: alert.title, message: alert.message, type: alert.type, active: alert.active, expires_at: toLocalDateTimeInput(alert.expires_at) }); }}
                 className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-500 hover:bg-blue-100 transition-colors">
                 <FaEdit size={12} />
               </button>

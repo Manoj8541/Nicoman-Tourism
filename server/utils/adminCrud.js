@@ -41,9 +41,24 @@ export function registerTableCrud(
     ascending = true,
     cleanupImage = false,
     stripCreateTimestamps = false,
+    nullableFields = [],
     enablePost = true,
   }
 ) {
+  const buildWritePayload = (body) => {
+    const payload = { ...body };
+    if (stripCreateTimestamps) {
+      delete payload.id;
+      delete payload.created_at;
+    }
+    for (const field of nullableFields) {
+      if (field in payload && (payload[field] === '' || payload[field] === undefined)) {
+        payload[field] = null;
+      }
+    }
+    return payload;
+  };
+
   router.get(routePath, requireAdmin, async (_req, res) => {
     const { data, error } = await supabase.from(table).select('*').order(orderBy, { ascending });
     if (error) return res.status(500).json({ error: error.message });
@@ -52,11 +67,7 @@ export function registerTableCrud(
 
   if (enablePost) {
     router.post(routePath, requireAdmin, async (req, res) => {
-      const payload = stripCreateTimestamps ? { ...req.body } : req.body;
-      if (stripCreateTimestamps) {
-        delete payload.id;
-        delete payload.created_at;
-      }
+      const payload = buildWritePayload(req.body);
       const { data, error } = await supabase.from(table).insert([payload]).select().single();
       if (error) return res.status(500).json({ error: error.message });
       res.json(data);
@@ -74,11 +85,7 @@ export function registerTableCrud(
       }
     }
 
-    const payload = stripCreateTimestamps ? { ...req.body } : req.body;
-    if (stripCreateTimestamps) {
-      delete payload.id;
-      delete payload.created_at;
-    }
+    const payload = buildWritePayload(req.body);
 
     const { data, error } = await supabase.from(table).update(payload).eq('id', id).select().single();
     if (error) return res.status(500).json({ error: error.message });
