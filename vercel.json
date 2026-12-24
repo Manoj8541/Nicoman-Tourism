@@ -38,5 +38,11 @@
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self)" }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/health",
+      "schedule": "0 0 */5 * *"
+    }
   ]
 }

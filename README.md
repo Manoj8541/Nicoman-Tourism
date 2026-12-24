@@ -79,7 +79,7 @@ Reviewers and visitors can explore the complete management command center withou
 * **Admin Shield Console Defense:** NIST SP 800-63B / PCI-DSS compliance, 10-minute inactivity auto-lock, `localStorage` F5 refresh immunity, and cross-tab synchronization via `BroadcastChannel` in `<1 ms`.
 * **Double-Booking Collision Engine:** Transactional collision detection (`HTTP 409 Conflict`) across hotel rooms, ferry seats, and rental fleet stock with interactive re-allocation for race conditions.
 * **Gemini AI Prompt-Injection Shield:** Input defense intercepting system-prompt extraction, SQL/credential probing, and ungrounded hotel/price hallucinations across both gateway and offline engines.
-* **In-Memory Rate Limiting:** Sliding-window anti-DDoS IP rate limiting with automated bypass for 4-day database keep-alive cron jobs.
+* **In-Memory Rate Limiting:** Sliding-window anti-DDoS IP rate limiting with automated bypass for 5-day Vercel Cron database keep-alive checks.
 * **Automated Vitest Suite:** 59 headless unit & integration test cases across 8 files verifying conflict detection, rate limiting, role guards, Admin Shield terminal defense, ChatBot RAG engine, Gemini AI Gateway security, and offline AI fallbacks in ~13 seconds.
 
 ---

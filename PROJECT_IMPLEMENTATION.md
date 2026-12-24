@@ -1,6 +1,6 @@
 # System Architecture & Technical Implementation
 
-> **Purpose Statement:** This is the technical/architecture documentation layer — written for a visitor or a developer trying to understand how the system actually works internally. This is NOT marketing content, and it must contain NO folder/file structure tree — the focus is exclusively on concepts, data flow, and design reasoning, not directory layout.
+> **Purpose Statement:** This is the technical/architecture documentation layer, written for a visitor or a developer trying to understand how the system actually works internally. This is NOT marketing content, and it must contain NO folder/file structure tree, as the focus is exclusively on concepts, data flow, and design reasoning, not directory layout.
 
 ---
 
@@ -282,7 +282,7 @@ To protect serverless functions from computational exhaustion and brute-force ab
 
 * **Sliding-Window In-Memory Limiter:** `server/middleware/rateLimiter.js` tracks IP-based request windows in memory, enforcing a threshold of 100 requests per 15-minute window for standard API routes.
 * **Standard Response Headers:** Clients receive compliant `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` response headers.
-* **Keep-Alive Whitelist Bypass:** Health and warm checks on `/api/health` and `/api/ping` bypass the limiter, ensuring that scheduled GitHub Actions pings, session pre-warms, and monitoring probes never trigger false-positive rate limit blocks.
+* **Keep-Alive Whitelist Bypass:** Health and warm checks on `/api/health` and `/api/ping` bypass the limiter, ensuring that scheduled Vercel Cron pings (`vercel.json`), session pre-warms, and monitoring probes never trigger false-positive rate limit blocks.
 * **Safe Automated Testing:** In-memory isolation enables unit test suites to simulate and verify rate limiting behavior in milliseconds without risking Cloudflare or Supabase IP blacklisting.
 
 ### 7.5 Self-Healing Multi-Stage Micro-Frontend Build Pipeline
